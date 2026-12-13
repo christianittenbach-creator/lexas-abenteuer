@@ -184,6 +184,47 @@ button{cursor:pointer}
 .trk .tr i.f{background:var(--pc)}
 .trk .tr i.me{outline:2px solid var(--pc);outline-offset:1px}
 
+
+.sea{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#1f5f8f;padding:8px;border-radius:16px;margin-bottom:12px}
+.sea button{aspect-ratio:1;border:0;border-radius:10px;background:#3b86c0;font-size:1.3rem;padding:0;color:#fff}
+.sea button.m{background:#9cc7e6;color:#1f5f8f}
+.sea button.h{background:#f2c230;color:#000}
+.sea button:disabled{opacity:1}
+.ca{border:3px solid var(--pc);border-radius:16px;padding:8px 12px;margin-bottom:10px;background:var(--card)}
+.sg2{display:flex;gap:3px;margin:3px 0 8px}
+.sg2 i{flex:1;height:14px;border-radius:4px;background:var(--line)}
+.sg2 i.f{background:var(--pc,#e0a030)}
+.rope{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:8px 0 14px}
+.rope i{height:30px;border-radius:8px;background:var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff}
+.rope i.l{background:#d9a22b66}.rope i.r{background:#8456c466}
+.rope i.x{background:#2a5fa0}
+.pfad{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 14px}
+.pn .num{width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--on);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:none}
+.pn.lock{opacity:.5}
+.pn.cur{border-color:var(--c)}
+.pn:nth-child(even){margin-left:22px}.pn:nth-child(odd){margin-right:22px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.mcard{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 4px;text-align:center;font-weight:800;font-size:.85rem}
+.mcard svg{width:100%;height:auto;display:block}
+.mbig{text-align:center;margin:10px 0}
+.mbig svg{width:70%;max-width:260px;height:auto}
+.hatch svg{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.kb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.kb button{width:38px;height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:1.1rem;padding:0}
+.kb button:disabled{opacity:.3}
+.kb button.rt{background:#9be3a8;opacity:1;color:#123}
+.wordline{display:flex;gap:6px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.wordline span{width:32px;height:44px;border-bottom:4px solid var(--line);font-size:1.7rem;font-weight:800;text-align:center}
+.wsg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.wsg button{aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:800;font-size:1.2rem;padding:0}
+.wsg button.sel{background:#ffd966;color:#222}
+.wsg button.fd{background:#9be3a8;color:#123}
+.wsg button.hn{outline:3px solid #ffb703}
+.wl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.wl span{padding:4px 10px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.wl span.d{text-decoration:line-through;opacity:.5}
 </style>
 
 <script>
@@ -199,8 +240,8 @@ var ROUND=6;
 
 /* ================= Speicher ================= */
 var KEY='lexa-abenteuer-v1';
-var store={stars:{},orbs:0,theme:'auto'};
-try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){store.stars=raw.stars||{};store.orbs=raw.orbs||0;store.theme=raw.theme||'auto'}}catch(e){}
+var store={stars:{},orbs:0,theme:'auto',mon:[],path:0};
+try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){store.stars=raw.stars||{};store.orbs=raw.orbs||0;store.theme=raw.theme||'auto';store.mon=raw.mon||[];store.path=raw.path||0}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function applyTheme(){var r=document.documentElement;if(store.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',store.theme)}
 applyTheme();
@@ -400,6 +441,9 @@ var IC={
 function G(id,title,sub,make){return {id:id,title:title,sub:sub,make:make}}
 function pickN(bank){return function(){return shuffle(bank()).slice(0,ROUND)}}
 IC.duel='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="currentColor"/><circle cx="17" cy="7" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="3.5" fill="currentColor"/></svg>';
+IC.pfad='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c6-2 2-7 8-8s2-6 8-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2.4" fill="currentColor"/></svg>';
+IC.mon='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="8" ry="7" fill="currentColor"/><path d="M5 9 L7 3 L10 8z M19 9 L17 3 L14 8z" fill="currentColor"/></svg>';
+IC.ws='<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" font-family="sans-serif">Abc</text></svg>';
 var AREAS=[
  {id:'de',title:'Deutsch',sub:'Lesen, Rechtschreibung, Sprache',c:'#1b7f84',on:'#ffffff',icon:IC.book,groups:[
   {name:'Lesen',games:[G('de-lesen','Lesen und Verstehen','Kurze Geschichten',pickN(bankLesen))]},
@@ -432,7 +476,10 @@ var AREAS=[
   G('mu-dyn','Laut und leise','Musik-Wörter',pickN(bankDyn)),
   G('mu-ins','Instrumente','Welche Gruppe?',pickN(bankIns)),
   G('mu-nw','Notenwerte','Wie lange dauert sie?',pickN(bankNW))]}]},
- {id:'du',title:'Duell',sub:'Spiele für zwei',c:'#b5348a',on:'#ffffff',noStars:true,icon:IC.duel,groups:[{name:'Zu zweit',games:[G('du-4','Vier gewinnt','Aufgaben lösen, Steine setzen',function(){return []}),G('du-ttt','Drei gewinnt','Schnell und knifflig',function(){return []}),G('du-mem','Memory-Duell','Aufgabe lösen, Karten aufdecken',function(){return []}),G('du-race','Wettlauf','Wer ist zuerst im Ziel?',function(){return []})]}]}
+ {id:'du',title:'Duell',sub:'Spiele für zwei',c:'#b5348a',on:'#ffffff',noStars:true,icon:IC.duel,groups:[{name:'Zu zweit',games:[G('du-rope','Seilziehen','Zieh das Seil zu dir',function(){return []}),G('du-castle','Burg-Duell','Bauen oder angreifen',function(){return []}),G('du-ship','Schiffe versenken','Aufgabe lösen, schießen',function(){return []}),G('du-4','Vier gewinnt','Aufgaben lösen, Steine setzen',function(){return []}),G('du-ttt','Drei gewinnt','Schnell und knifflig',function(){return []}),G('du-mem','Memory-Duell','Aufgabe lösen, Karten aufdecken',function(){return []}),G('du-race','Wettlauf','Wer ist zuerst im Ziel?',function(){return []})]}]},
+ {id:'pf',title:'Abenteuerpfad',sub:'Acht Stationen bis zur Funkelburg',c:'#2f8f5b',on:'#ffffff',icon:IC.pfad,custom:function(){pfadMap()},tag:function(){return store.path+' von 8'},noStars:true,groups:[{name:'Pfad',games:pfadGames()}]},
+ {id:'mo',title:'Funkelwesen',sub:'Eier holen, füttern, sammeln',c:'#d9703a',on:'#ffffff',icon:IC.mon,custom:function(){monArea()},tag:function(){var s={};store.mon.forEach(function(m){s[m.s]=1});return Object.keys(s).length+' von '+SPEC.length},noStars:true,groups:[{name:'Wesen',games:[]}]},
+ {id:'ws',title:'Wörterspiele',sub:'Buchstaben raten und Wortsuche',c:'#2a7fb8',on:'#ffffff',icon:IC.ws,groups:[{name:'Wörterspiele',games:[G('ws-raten','Buchstaben-Raten','Welches Wort ist gesucht?',function(){return []}),G('ws-suche','Wortsuche','Versteckte Wörter finden',function(){return []})]}]}
 ];
 function areaStars(a){var t=0,m=0;a.groups.forEach(function(g){g.games.forEach(function(x){t+=store.stars[x.id]||0;m+=3})});return [t,m]}
 function starsHtml(n){return '<span class="stars" aria-label="'+n+' von 3 Sternen">'+[1,2,3].map(function(i){return i<=n?'★':'<i>★</i>'}).join('')+'</span>'}
@@ -458,7 +505,7 @@ function home(){
   var tot=0,max=0;AREAS.forEach(function(a){var s=areaStars(a);tot+=s[0];max+=s[1]});
   app.innerHTML='<div class="hero">'+heroSvg()+'<button class="themebtn" id="theme" aria-label="Hell oder Dunkel wechseln">◐</button><h1>Hallo Lexa!</h1><p>Welches Abenteuer wagst du heute?</p></div>'+
   '<div class="rank"><span class="pill">'+rankName(store.orbs)+'</span><span class="pill">Funkelsteine <b>'+store.orbs+'</b></span><span class="pill">Sterne <b>'+tot+'</b> von '+max+'</span></div>'+
-  '<div class="list">'+AREAS.map(function(a){var s=areaStars(a);return '<button class="acard" data-id="'+a.id+'" '+sty(a)+'><span class="aicon">'+a.icon+'</span><span><h2>'+a.title+'</h2><small>'+a.sub+'</small></span>'+(a.noStars?'<span class="stars">2 Spieler</span>':'<span class="stars">'+s[0]+'<i>/'+s[1]+'</i> ★</span>')+'</button>'}).join('')+'</div>';
+  '<div class="list">'+AREAS.map(function(a){var s=areaStars(a);return '<button class="acard" data-id="'+a.id+'" '+sty(a)+'><span class="aicon">'+a.icon+'</span><span><h2>'+a.title+'</h2><small>'+a.sub+'</small></span>'+(a.noStars?'<span class="stars">'+(a.tag?a.tag():'2 Spieler')+'</span>':'<span class="stars">'+s[0]+'<i>/'+s[1]+'</i> ★</span>')+'</button>'}).join('')+'</div>';
   app.querySelectorAll('.acard').forEach(function(b){b.addEventListener('click',function(){area(b.dataset.id)})});
   $('#theme').addEventListener('click',function(){store.theme=store.theme==='auto'?'dark':store.theme==='dark'?'light':'auto';persist();applyTheme()});
   window.scrollTo(0,0);
@@ -466,6 +513,7 @@ function home(){
 function byArea(id){return AREAS.filter(function(a){return a.id===id})[0]}
 function area(id){
   var a=byArea(id);S={view:'area',a:a};
+  if(a.custom)return a.custom();
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">'+a.title+'</h1>'+
   a.groups.map(function(g){return (a.groups.length>1||g.name!==a.title?'<div class="gh">'+g.name+'</div>':'')+'<div class="list">'+g.games.map(function(x){return '<button class="acard" data-id="'+x.id+'" style="--c:'+a.c+';--on:'+a.on+'"><span class="aicon" style="font-size:1.4rem">'+a.icon+'</span><span><h2>'+x.title+'</h2><small>'+x.sub+'</small></span>'+(a.noStars?'':starsHtml(store.stars[x.id]||0))+'</button>'}).join('')+'</div>'}).join('')+'</div>';
   $('#back').addEventListener('click',home);
@@ -477,8 +525,10 @@ function area(id){
 function findGame(id){var r=null;AREAS.forEach(function(a){a.groups.forEach(function(g){g.games.forEach(function(x){if(x.id===id)r={g:x,a:a}})})});return r}
 function start(id){
   if(DGAMES[id])return duelSetup(id);
+  if(id==='ws-raten')return ratenStart();
+  if(id==='ws-suche')return sucheStart();
   var f=findGame(id);
-  S={view:'quiz',a:f.a,g:f.g,qs:f.g.make().slice(0,ROUND),i:0,first:0,orbs:0,locked:false,val:'',sel:[]};
+  S={view:'quiz',a:f.a,g:f.g,qs:f.g.make().slice(0,f.g.n||ROUND),i:0,first:0,orbs:0,locked:false,val:'',sel:[]};
   S.qs.forEach(function(q){q.tries=0});
   quiz();
 }
@@ -623,8 +673,9 @@ document.addEventListener('keydown',function(e){
 
 /* ================= Ergebnis ================= */
 function finish(){
-  var a=S.a,g=S.g,n=S.first,st=n>=5?3:n>=3?2:1;
+  var a=S.a,g=S.g,n=S.first,len=S.qs.length,st=n>=len*.8?3:n>=len*.5?2:1;
   if((store.stars[g.id]||0)<st)store.stars[g.id]=st;
+  if(g.id.indexOf('pf-')===0){var pk=+g.id.slice(3);if(store.path<pk+1)store.path=pk+1;if(pk===7)S.orbs+=20}
   store.orbs+=S.orbs;persist();
   var msg=['','Gut gemacht! Jede Runde macht dich sicherer.','Stark! Das war schon richtig gut.','Wow, Lexa! Eine richtig tolle Runde.'][st];
   var orbs='';for(var i=0;i<S.qs.length;i++)orbs+='<i class="'+(i<S.orbs?'':'dim')+'"></i>';
@@ -710,7 +761,10 @@ var DGAMES={
  'du-4':{t:'Vier gewinnt',d:'Löse deine Aufgabe, dann darfst du einen Stein setzen. Wer zuerst vier in einer Reihe hat, gewinnt.'},
  'du-ttt':{t:'Drei gewinnt',d:'Richtige Antwort, dann setzt du ein Zeichen. Wer zuerst drei in einer Reihe hat, gewinnt.'},
  'du-mem':{t:'Memory-Duell',d:'Richtige Antwort, dann darfst du zwei Karten aufdecken. Ein Pärchen darfst du behalten und bist nochmal dran.'},
- 'du-race':{t:'Wettlauf',d:'Richtige Antwort, dann würfelst du 1 bis 3 und gehst vor. Wer zuerst im Ziel ist, gewinnt.'}
+ 'du-race':{t:'Wettlauf',d:'Richtige Antwort, dann würfelst du 1 bis 3 und gehst vor. Wer zuerst im Ziel ist, gewinnt.'},
+ 'du-rope':{t:'Seilziehen',d:'Jede richtige Antwort zieht das Seil einen Schritt zu dir. Wer es ganz auf seine Seite zieht, gewinnt.'},
+ 'du-castle':{t:'Burg-Duell',d:'Richtige Antwort, dann wählst du: Angreifen (3 Schaden) oder Mauer bauen (+3 Schutz). Wessen Burg zuerst fällt, verliert.'},
+ 'du-ship':{t:'Schiffe versenken',d:'Richtige Antwort, dann schießt du auf ein Feld im Meer des anderen. Bei einem Treffer darfst du nochmal. Wer alle Schiffe findet, gewinnt.'}
 };
 var TLINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 var MSYM=['🦊','🐸','🐙','🦋','🍎','🌈','⚽','🎈'];
@@ -756,6 +810,9 @@ function duelStart(){
   D={g:DG,p:ps,turn:rnd(0,1),over:false,last:null,win:null,keep:false,score:[0,0],pos:[0,0],len:20,open:[],seen:{}};
   if(DG==='du-4')D.b=newBoard();
   else if(DG==='du-ttt')D.b=[-1,-1,-1,-1,-1,-1,-1,-1,-1];
+  else if(DG==='du-rope')D.rope=0;
+  else if(DG==='du-castle'){D.hp=[10,10];D.wall=[0,0]}
+  else if(DG==='du-ship'){var f0=shipPlace(),f1=shipPlace();D.fleet=[f0.f,f1.f];D.ships=[f0.ships,f1.ships];D.shot=[[],[]];for(var q=0;q<36;q++){D.shot[0].push(0);D.shot[1].push(0)}}
   else if(DG==='du-mem'){D.cards=shuffle(MSYM.concat(MSYM));D.own=D.cards.map(function(){return -1})}
   duelTurn();
 }
@@ -796,6 +853,16 @@ function duelBoard(mode,msg){
       body+='<button class="mc'+(m>=0?' m'+m:'')+(up?' up':'')+'" data-m="'+i+'" aria-label="Karte '+(i+1)+'"'+(mode==='pick'&&m<0&&!up?'':' disabled')+'>'+((m>=0||up)?D.cards[i]:'?')+'</button>';
     }
     body+='</div>';
+  }else if(g==='du-rope'){
+    body='<div class="rope">';
+    for(i=-5;i<=5;i++)body+='<i class="'+(i===D.rope?'x':i<0?'l':i>0?'r':'')+'">'+(i===D.rope?'●':'')+'</i>';
+    body+='</div>';
+  }else if(g==='du-castle'){
+    body=D.p.map(function(q,k){return '<div class="ca" style="--pc:'+PCOL[k]+'"><b>'+q.name+'</b><br>🏰 Burg '+D.hp[k]+' von 10'+segs(D.hp[k],10,PCOL[k])+'🧱 Mauer '+D.wall[k]+' von 6'+segs(D.wall[k],6,PCOL[k])+'</div>'}).join('');
+  }else if(g==='du-ship'){
+    body='<p class="dmsg" style="font-size:1rem;margin-bottom:6px">Das Meer von '+D.p[1-D.turn].name+'</p><div class="sea">';
+    for(i=0;i<36;i++){var sv=D.shot[D.turn][i];body+='<button data-s="'+i+'" class="'+(sv===2?'h':sv===1?'m':'')+'" aria-label="Feld '+(i+1)+'"'+(mode==='pick'&&!sv?'':' disabled')+'>'+(sv===2?'💥':sv===1?'•':'')+'</button>'}
+    body+='</div>';
   }else{
     body='<div class="trk">'+D.p.map(function(q,k){
       var t='';for(var j=1;j<=D.len;j++)t+='<i class="'+(j<=D.pos[k]?'f':'')+(j===D.pos[k]?' me':'')+'" style="--pc:'+PCOL[k]+'"></i>';
@@ -804,8 +871,8 @@ function duelBoard(mode,msg){
   }
   var status='';
   if(mode==='ready')status='<p class="dmsg">'+p.name+' ist dran</p><div class="row"><button class="btn" id="ask">Aufgabe starten</button></div>';
-  else if(mode==='pick')status='<p class="dmsg">'+p.name+': '+(g==='du-4'?'Tippe auf eine Spalte':g==='du-mem'?'Tippe zwei Karten an':'Tippe auf ein freies Feld')+'</p>';
-  else if(mode==='ai')status='<p class="dmsg">Der Computer überlegt …</p>';
+  else if(mode==='pick')status=pickStatus(g,p,msg);
+  else if(mode==='ai')status='<p class="dmsg">'+(msg||'Der Computer überlegt …')+'</p>';
   else if(mode==='info')status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="nx">Weiter</button></div>';
   else status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="again">Nochmal spielen</button><button class="btn ghost" id="set">Einstellungen</button></div>';
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Duell</button></div>'+head+body+status+'</div>';
@@ -814,6 +881,9 @@ function duelBoard(mode,msg){
   app.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){tttPlace(+b.dataset.t)})});
   app.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){memFlip(+b.dataset.m)})});
   var el;
+  app.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){shipShoot(+b.dataset.s)})});
+  if((el=$('#c-att')))el.addEventListener('click',function(){castleAct('att')});
+  if((el=$('#c-wall')))el.addEventListener('click',function(){castleAct('wall')});
   if((el=$('#ask')))el.addEventListener('click',duelAsk);
   if((el=$('#nx')))el.addEventListener('click',duelNext);
   if((el=$('#again')))el.addEventListener('click',duelStart);
@@ -828,6 +898,7 @@ function duelAsk(){
 }
 function duelCorrect(){
   if(D.g==='du-race')raceMove();
+  else if(D.g==='du-rope')ropeMove();
   else{D.open=[];duelBoard('pick')}
 }
 function duelNext(){
@@ -840,6 +911,9 @@ function duelAI(){
   if(D.g==='du-4')duelPlace(aiCol(D.b,D.turn));
   else if(D.g==='du-ttt')tttPlace(aiTTT(D.b,D.turn));
   else if(D.g==='du-mem')memAI();
+  else if(D.g==='du-ship')shipAI();
+  else if(D.g==='du-castle'){if(Math.random()<.75){castleAct(D.wall[D.turn]<2&&Math.random()<.5?'wall':(Math.random()<.2?'wall':'att'))}else duelBoard('info','Der Computer hat diesmal nicht gewusst, wie es geht. Nächster Zug!')}
+  else if(D.g==='du-rope'){if(Math.random()<.7)ropeMove();else duelBoard('info','Der Computer rutscht ab. Nächster Zug!')}
   else{if(Math.random()<.7)raceMove();else duelBoard('info','Der Computer hat diesmal nicht gewusst, wie es geht. Nächster Zug!')}
 }
 function duelPlace(c){
@@ -897,6 +971,240 @@ function raceMove(){
   D.pos[t]=Math.min(D.len,D.pos[t]+n);
   if(D.pos[t]>=D.len){D.over=true;duelBoard('over',p.name+' ist im Ziel und gewinnt! 🏁');return}
   duelBoard('info','🎲 '+p.name+' würfelt eine '+n+' und geht '+n+(n===1?' Feld':' Felder')+' vor.');
+}
+
+/* ================= Extras: Pfad, Wesen, Wörterspiele, mehr Duelle ================= */
+function mixGen(fs,n){return function(){var seen={},out=[],g=0,q;while(out.length<n&&g++<800){q=pick(fs)();if(!seen[q.key]){seen[q.key]=1;out.push(q)}}return out}}
+function bk(b){return function(){return pick(b())}}
+function pfadGames(){
+  var all=[genPM,genMal,genUhr,bk(bankMerk),bk(bankSZ),bk(bankHelloEN),bk(bankHelloDE),bk(bankVoc),bk(bankKW)];
+  var st=[
+   ['Startwiese','Plus und Minus',[genPM]],['Malfluss','Einmaleins',[genMal]],['Uhrenturm','Uhrzeiten',[genUhr]],
+   ['Wortwald','Rechtschreibung',[bk(bankMerk),bk(bankSZ)]],['Englischer Hügel','Hello und Vokabeln',[bk(bankHelloEN),bk(bankHelloDE),bk(bankVoc)]],
+   ['Knochenhöhle','Unser Körper',[bk(bankKW)]],['Mischberg','Von allem etwas',all],['Funkelburg','Der große Boss',all]];
+  return st.map(function(s,i){var g=G('pf-'+i,s[0],s[1],mixGen(s[2],i===7?8:ROUND));if(i===7)g.n=8;return g});
+}
+function pfadMap(){
+  var a=byArea('pf');S={view:'area',a:a};
+  var gs=a.groups[0].games;
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">Abenteuerpfad</h1><p style="color:var(--mute);margin:4px 0 8px">Schaffe eine Station, dann öffnet sich die nächste. Du kommst immer weiter, auch wenn mal etwas schiefgeht.</p><div class="pfad">'+
+  gs.map(function(x,i){var open=i<=store.path,cur=i===store.path;
+    return '<button class="pn'+(open?'':' lock')+(cur?' cur':'')+'" data-id="'+x.id+'"'+(open?'':' disabled')+' style="--c:'+a.c+';--on:'+a.on+'"><span class="num">'+(open?(i===7?'★':(i+1)):'🔒')+'</span><span><b>'+x.title+'</b><br><small>'+x.sub+'</small></span><span style="margin-left:auto">'+(open?starsHtml(store.stars[x.id]||0):'')+'</span></button>'}).join('')+'</div></div>';
+  $('#back').addEventListener('click',home);
+  app.querySelectorAll('.pn').forEach(function(b){b.addEventListener('click',function(){start(b.dataset.id)})});
+  window.scrollTo(0,0);
+}
+/* ---------- Funkelwesen ---------- */
+var SPEC=[
+ ['Flummi','#f4a259','#ffe0b5','round','belly',0],['Nebelchen','#9db4d6','#e5eefb','round','none',1],['Glimmo','#f2d04a','#fff3b0','antenna','spots',0],
+ ['Brummel','#8b6a4a','#d9b99b','round','belly',0],['Zippel','#7bc47f','#d8f3d0','leaf','stripes',0],['Wolkino','#c9c1f0','#ffffff','horn','belly',1],
+ ['Mooskugel','#4f8a5b','#a8d5a2','leaf','spots',0],['Tüpfel','#e57a9e','#ffd1de','point','spots',0],['Schnurri','#b0b0b8','#f0f0f4','point','stripes',1],
+ ['Kiesel','#7c8794','#c5ccd4','horn','none',0],['Funkeline','#6a5acd','#cfc8ff','antenna','belly',1],['Sonnenfell','#f08a3c','#ffe3a6','point','stripes',1]];
+var EGG=15,FEED=6;
+function monSvg(sp,lv){
+  var s=SPEC[sp],c1=s[1],c2=s[2],rx=28+lv*3,ry=24+lv*3,cy=62,o='<svg viewBox="0 0 100 100" role="img" aria-label="'+s[0]+'">';
+  if(lv>=3)o+='<circle cx="50" cy="58" r="46" fill="#ffd96622" stroke="#ffd966" stroke-width="2" stroke-dasharray="3 5"/>';
+  if(s[5])o+='<path d="M'+(50+rx-4)+' '+(cy+6)+' q22 -4 20 -24 q-4 14 -24 14z" fill="'+c1+'"/>';
+  var e=s[3];
+  if(e==='point')o+='<path d="M'+(50-rx+6)+' '+(cy-ry+8)+' L'+(50-rx+8)+' '+(cy-ry-14)+' L'+(50-rx+24)+' '+(cy-ry+2)+'z M'+(50+rx-6)+' '+(cy-ry+8)+' L'+(50+rx-8)+' '+(cy-ry-14)+' L'+(50+rx-24)+' '+(cy-ry+2)+'z" fill="'+c1+'"/>';
+  else if(e==='round')o+='<circle cx="'+(50-rx+10)+'" cy="'+(cy-ry+4)+'" r="9" fill="'+c1+'"/><circle cx="'+(50+rx-10)+'" cy="'+(cy-ry+4)+'" r="9" fill="'+c1+'"/><circle cx="'+(50-rx+10)+'" cy="'+(cy-ry+4)+'" r="4.5" fill="'+c2+'"/><circle cx="'+(50+rx-10)+'" cy="'+(cy-ry+4)+'" r="4.5" fill="'+c2+'"/>';
+  else if(e==='horn')o+='<path d="M'+(50-18)+' '+(cy-ry+4)+' L'+(50-12)+' '+(cy-ry-14)+' L'+(50-5)+' '+(cy-ry+2)+'z M'+(50+18)+' '+(cy-ry+4)+' L'+(50+12)+' '+(cy-ry-14)+' L'+(50+5)+' '+(cy-ry+2)+'z" fill="#ffd966"/>';
+  else if(e==='antenna')o+='<path d="M40 '+(cy-ry+4)+' Q34 '+(cy-ry-14)+' 30 '+(cy-ry-18)+' M60 '+(cy-ry+4)+' Q66 '+(cy-ry-14)+' 70 '+(cy-ry-18)+'" stroke="'+c1+'" stroke-width="3" fill="none"/><circle cx="30" cy="'+(cy-ry-18)+'" r="5" fill="#ffd966"/><circle cx="70" cy="'+(cy-ry-18)+'" r="5" fill="#ffd966"/>';
+  else o+='<ellipse cx="'+(50-rx+12)+'" cy="'+(cy-ry+2)+'" rx="6" ry="12" transform="rotate(-30 '+(50-rx+12)+' '+(cy-ry+2)+')" fill="'+c1+'"/><ellipse cx="'+(50+rx-12)+'" cy="'+(cy-ry+2)+'" rx="6" ry="12" transform="rotate(30 '+(50+rx-12)+' '+(cy-ry+2)+')" fill="'+c1+'"/>';
+  o+='<ellipse cx="38" cy="90" rx="9" ry="5" fill="'+c1+'"/><ellipse cx="62" cy="90" rx="9" ry="5" fill="'+c1+'"/>';
+  o+='<ellipse cx="50" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c1+'"/>';
+  var p=s[4];
+  if(p==='belly')o+='<ellipse cx="50" cy="'+(cy+8)+'" rx="'+(rx*.6)+'" ry="'+(ry*.6)+'" fill="'+c2+'"/>';
+  else if(p==='spots')o+='<circle cx="30" cy="'+(cy+4)+'" r="4" fill="'+c2+'"/><circle cx="70" cy="'+(cy+10)+'" r="5" fill="'+c2+'"/><circle cx="62" cy="'+(cy-ry+10)+'" r="3.5" fill="'+c2+'"/><circle cx="42" cy="'+(cy+ry-8)+'" r="3.5" fill="'+c2+'"/>';
+  else if(p==='stripes')o+='<path d="M30 '+(cy-ry+6)+' q4 8 0 16 M50 '+(cy-ry+2)+' q4 8 0 16 M70 '+(cy-ry+6)+' q4 8 0 16" stroke="'+c2+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  o+='<circle cx="40" cy="'+(cy-6)+'" r="6" fill="#fff"/><circle cx="60" cy="'+(cy-6)+'" r="6" fill="#fff"/><circle cx="41" cy="'+(cy-5)+'" r="3" fill="#222"/><circle cx="61" cy="'+(cy-5)+'" r="3" fill="#222"/>';
+  o+='<path d="M43 '+(cy+6)+' Q50 '+(cy+13)+' 57 '+(cy+6)+'" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  if(lv>=2)o+='<circle cx="31" cy="'+(cy+4)+'" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="69" cy="'+(cy+4)+'" r="4" fill="#ff8fa3" opacity=".6"/>';
+  if(lv>=3)o+='<path d="M36 '+(cy-ry-2)+' l5 -9 l4 6 l5 -8 l5 8 l4 -6 l5 9z" fill="#ffd966" stroke="#c99a1c" stroke-width="1.2"/>';
+  return o+'</svg>';
+}
+function monArea(sel){
+  var a=byArea('mo');S={view:'area',a:a};
+  var mon=store.mon,seen={};mon.forEach(function(m){seen[m.s]=1});
+  var cnt=Object.keys(seen).length,h='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">Funkelwesen</h1>';
+  h+='<div class="rank"><span class="pill">Funkelsteine <b>'+store.orbs+'</b></span><span class="pill">Arten <b>'+cnt+'</b> von '+SPEC.length+'</span></div>';
+  if(sel!==undefined&&mon[sel]){
+    var m=mon[sel],s=SPEC[m.s];
+    h+='<div class="mbig">'+monSvg(m.s,m.lv)+'<h2>'+s[0]+'</h2><p>Stufe '+m.lv+' von 3</p></div><div class="row">'+(m.lv<3?'<button class="btn" id="feed"'+(store.orbs<FEED?' disabled':'')+'>Füttern ('+FEED+' Funkelsteine)</button>':'<span class="pill">Voll entwickelt ✨</span>')+'<button class="btn ghost" id="mback">Zurück</button></div>';
+    if(m.lv<3&&store.orbs<FEED)h+='<p class="dmsg" style="font-size:1rem">Dir fehlen noch '+(FEED-store.orbs)+' Funkelsteine. Die gibt es in den Lernspielen.</p>';
+  }else{
+    h+='<p style="color:var(--mute);margin:4px 0 8px">Für '+EGG+' Funkelsteine bekommst du ein Ei. Daraus schlüpft ein Wesen. Mit Futter wird es größer und bekommt eine Krone.</p><div class="row"><button class="btn" id="egg"'+(store.orbs<EGG?' disabled':'')+'>Ei holen ('+EGG+' Funkelsteine)</button></div>';
+    if(store.orbs<EGG)h+='<p class="dmsg" style="font-size:1rem">Dir fehlen noch '+(EGG-store.orbs)+' Funkelsteine.</p>';
+    h+='<div class="mgrid">'+mon.map(function(m,i){return '<button class="mcard" data-i="'+i+'">'+monSvg(m.s,m.lv)+SPEC[m.s][0]+'<br><small>Stufe '+m.lv+'</small></button>'}).join('')+'</div>';
+    var miss=SPEC.length-cnt;
+    if(miss>0)h+='<div class="gh">Noch zu entdecken: '+miss+'</div>';
+  }
+  app.innerHTML=h+'</div>';
+  $('#back').addEventListener('click',home);
+  var el;
+  if((el=$('#egg')))el.addEventListener('click',function(){
+    if(store.orbs<EGG)return;store.orbs-=EGG;
+    var s=rnd(0,SPEC.length-1);store.mon.push({s:s,lv:1});persist();
+    var i=store.mon.length-1;
+    a=byArea('mo');
+    app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><div class="mbig hatch">'+monSvg(s,1)+'<h2>Es ist geschlüpft!</h2><p>Das ist '+SPEC[s][0]+'.</p></div><div class="row"><button class="btn" id="ok">Super!</button></div></div>';
+    $('#back').addEventListener('click',home);
+    $('#ok').addEventListener('click',function(){monArea()});
+  });
+  if((el=$('#feed')))el.addEventListener('click',function(){if(store.orbs<FEED||mon[sel].lv>=3)return;store.orbs-=FEED;mon[sel].lv++;persist();monArea(sel)});
+  if((el=$('#mback')))el.addEventListener('click',function(){monArea()});
+  app.querySelectorAll('.mcard').forEach(function(b){b.addEventListener('click',function(){monArea(+b.dataset.i)})});
+  window.scrollTo(0,0);
+}
+/* ---------- Wörterspiele ---------- */
+var WW=[['APFEL','Ein Obst, rund und knackig'],['BANANE','Gelbes Obst, ein bisschen krumm'],['HERZ','Es pumpt das Blut durch den Körper'],['KNOCHEN','Davon hat ein Mensch über 200'],['SCHULE','Dort lernst du jeden Tag'],['FREUND','Mit ihm spielst du gern'],['KATZE','Sie sagt „Miau“'],['PFERD','Darauf kann man reiten'],['WIESE','Dort wachsen Gras und Blumen'],['SONNE','Sie scheint am Himmel'],['REGEN','Er fällt als Wasser vom Himmel'],['LUNGE','Damit atmest du'],['MUSKEL','Er bewegt deine Knochen'],['SCHAF','Es gibt Wolle und sagt „Mäh“'],['BLUME','Sie duftet und blüht'],['TISCH','Daran sitzt du beim Essen'],['KÖNIG','Er trägt eine Krone'],['DRACHE','Im Märchen speit er Feuer'],['SCHLOSS','Dort wohnt ein König'],['REGENBOGEN','Bunt am Himmel nach dem Regen'],['HUND','Er bellt'],['VOGEL','Er kann fliegen und singen'],['BUCH','Darin kannst du lesen'],['HELLO','Englisch: Hallo'],['GOODBYE','Englisch: Auf Wiedersehen'],['MORNING','Englisch: Morgen'],['TENNIS','Englisch: ein Ballspiel mit Schläger'],['HAPPY','Englisch: glücklich'],['SINGING','Englisch: singen (mit -ing)']];
+var KBL='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
+function ratenStart(){
+  var a=byArea('ws');
+  S={view:'raten',a:a,g:{id:'ws-raten',title:'Buchstaben-Raten'},qs:[1,2,3,4,5],words:shuffle(WW.slice()).slice(0,5),i:0,first:0,orbs:0,got:{},wrong:0,done:false,note:''};
+  ratenDraw();
+}
+function ratenDraw(){
+  var w=S.words[S.i],word=w[0],a=S.a,i;
+  var line='';for(i=0;i<word.length;i++)line+='<span>'+(S.got[word[i]]||S.done?word[i]:'')+'</span>';
+  var kb='';KBL.forEach(function(l){var used=S.got[l]||S.bad&&S.bad[l];kb+='<button data-l="'+l+'"'+((used||S.done)?' disabled':'')+(S.got[l]?' class="rt"':'')+'>'+l+'</button>'});
+  var dots='';for(i=0;i<6;i++)dots+='<i class="'+(i<S.wrong?'f':'')+'"></i>';
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Zurück</button><span class="cnt">Wort '+(S.i+1)+' von 5</span></div><p class="dmsg">'+w[1]+'</p><div class="wordline">'+line+'</div><div class="sg2 rt6">'+dots+'</div>'+(S.note?'<p class="dmsg" style="font-size:1rem">'+S.note+'</p>':'')+(S.done?'<div class="row"><button class="btn" id="nx">'+(S.i>=4?'Fertig':'Weiter')+'</button></div>':'<div class="kb">'+kb+'</div>')+'</div>';
+  $('#back').addEventListener('click',function(){area('ws')});
+  app.querySelectorAll('.kb button').forEach(function(b){b.addEventListener('click',function(){ratenPick(b.dataset.l)})});
+  var n=$('#nx');if(n)n.addEventListener('click',function(){
+    if(S.i>=4){finish();return}
+    S.i++;S.got={};S.bad={};S.wrong=0;S.done=false;S.note='';ratenDraw();
+  });
+  window.scrollTo(0,0);
+}
+function ratenPick(l){
+  var word=S.words[S.i][0];S.bad=S.bad||{};
+  if(word.indexOf(l)>=0){
+    S.got[l]=1;S.note='';
+    if(word.split('').every(function(c){return S.got[c]})){
+      S.done=true;S.orbs++;if(S.wrong<=1)S.first++;
+      S.note='Super, das Wort ist '+word+'!';
+    }
+  }else{
+    S.bad[l]=1;S.wrong++;S.note='Der Buchstabe '+l+' kommt nicht vor. Nicht schlimm!';
+    if(S.wrong===3){
+      var rest=word.split('').filter(function(c){return !S.got[c]});
+      if(rest.length){S.got[rest[0]]=1;S.note='Hier ist ein Tipp: Ich habe einen Buchstaben für dich aufgedeckt.'}
+      if(word.split('').every(function(c){return S.got[c]})){S.done=true;S.note='Das Wort ist '+word+'.'}
+    }
+    if(S.wrong>=6&&!S.done){S.done=true;S.note='Das Wort war '+word+'. Beim nächsten Mal klappt es!'}
+  }
+  ratenDraw();
+}
+function sucheStart(){
+  var a=byArea('ws'),N=7,words=shuffle(WW.filter(function(w){return w[0].length<=7&&w[0].indexOf('Ö')<0&&w[0].indexOf('Ä')<0&&w[0].indexOf('Ü')<0})).slice(0,4).map(function(w){return w[0]});
+  var grid=[],r,c,k,ok;for(r=0;r<N;r++){grid.push([]);for(c=0;c<N;c++)grid[r].push('')}
+  var dirs=[[0,1],[1,0],[1,1]],cells={};
+  words.forEach(function(w){
+    for(var t=0;t<300;t++){
+      var d=pick(dirs),r0=rnd(0,N-1),c0=rnd(0,N-1),er=r0+d[0]*(w.length-1),ec=c0+d[1]*(w.length-1);
+      if(er>=N||ec>=N)continue;ok=true;
+      for(k=0;k<w.length;k++){var g=grid[r0+d[0]*k][c0+d[1]*k];if(g&&g!==w[k]){ok=false;break}}
+      if(!ok)continue;
+      for(k=0;k<w.length;k++)grid[r0+d[0]*k][c0+d[1]*k]=w[k];
+      break;
+    }
+  });
+  var abc='AEIRSNTLMHBKGDOU';
+  for(r=0;r<N;r++)for(c=0;c<N;c++)if(!grid[r][c])grid[r][c]=pick(abc.split(''));
+  S={view:'suche',a:a,g:{id:'ws-suche',title:'Wortsuche'},qs:[1,2,3,4,5],words:words,grid:grid,N:N,found:{},fcells:{},start:null,hint:null,hints:0,first:0,orbs:0,note:'Tippe den ersten und dann den letzten Buchstaben eines Wortes an.'};
+  sucheDraw();
+}
+function sucheDraw(){
+  var a=S.a,N=S.N,r,c,h='';
+  for(r=0;r<N;r++)for(c=0;c<N;c++){var key=r+','+c,cl=S.fcells[key]?'fd':(S.start&&S.start[0]===r&&S.start[1]===c?'sel':'');if(S.hint&&S.hint===key)cl+=' hn';h+='<button class="'+cl+'" data-r="'+r+'" data-c="'+c+'">'+S.grid[r][c]+'</button>'}
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Zurück</button></div><h1 class="atitle">Wortsuche</h1><div class="wl">'+S.words.map(function(w){return '<span class="'+(S.found[w]?'d':'')+'">'+w+'</span>'}).join('')+'</div><div class="wsg">'+h+'</div><p class="dmsg" style="font-size:1rem">'+S.note+'</p><div class="row"><button class="btn ghost" id="tip">Tipp</button></div></div>';
+  $('#back').addEventListener('click',function(){area('ws')});
+  $('#tip').addEventListener('click',function(){
+    var w=S.words.filter(function(x){return !S.found[x]})[0];if(!w)return;
+    for(var r=0;r<S.N;r++)for(var c=0;c<S.N;c++){var line=sucheLine(r,c,w);if(line){S.hint=r+','+c;S.hints++;S.note='Das Wort '+w+' fängt bei dem orangen Rand an.';sucheDraw();return}}
+  });
+  app.querySelectorAll('.wsg button').forEach(function(b){b.addEventListener('click',function(){suchePick(+b.dataset.r,+b.dataset.c)})});
+}
+function sucheLine(r,c,w){
+  var dirs=[[0,1],[1,0],[1,1]];
+  for(var i=0;i<3;i++){var d=dirs[i],s='';for(var k=0;k<w.length;k++){var rr=r+d[0]*k,cc=c+d[1]*k;if(rr>=S.N||cc>=S.N){s=null;break}s+=S.grid[rr][cc]}if(s===w)return [d,w.length]}
+  return null;
+}
+function suchePick(r,c){
+  if(!S.start){S.start=[r,c];S.note='Jetzt tippe den letzten Buchstaben an.';sucheDraw();return}
+  var r0=S.start[0],c0=S.start[1],dr=r-r0,dc=c-c0,len=Math.max(Math.abs(dr),Math.abs(dc))+1;
+  S.start=null;
+  var cells=[],s='';
+  if(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)){
+    var sr=Math.sign(dr),sc=Math.sign(dc);
+    for(var k=0;k<len;k++){var rr=r0+sr*k,cc=c0+sc*k;cells.push(rr+','+cc);s+=S.grid[rr][cc]}
+  }
+  var rev=s.split('').reverse().join(''),hit=null;
+  S.words.forEach(function(w){if(!S.found[w]&&(w===s||w===rev))hit=w});
+  if(hit){
+    S.found[hit]=1;cells.forEach(function(x){S.fcells[x]=1});S.hint=null;S.note='Gefunden: '+hit+'!';
+    if(S.words.every(function(w){return S.found[w]})){S.orbs=4;S.first=S.hints===0?5:3;finish();return}
+  }else S.note='Das ist kein gesuchtes Wort. Probier es noch mal!';
+  sucheDraw();
+}
+/* ---------- Duelle: Seilziehen, Burg, Schiffe ---------- */
+function segs(n,max,pc){var o='<div class="sg2" style="--pc:'+pc+'">';for(var i=0;i<max;i++)o+='<i class="'+(i<n?'f':'')+'"></i>';return o+'</div>'}
+function shipPlace(){
+  var f=[],i,sz=[3,2,2],ships=[];for(i=0;i<36;i++)f.push(0);
+  sz.forEach(function(n){
+    for(var t=0;t<500;t++){
+      var h=Math.random()<.5,r=rnd(0,5),c=rnd(0,5),cl=[],ok=true,k;
+      for(k=0;k<n;k++){var rr=h?r:r+k,cc=h?c+k:c;if(rr>5||cc>5||f[rr*6+cc]){ok=false;break}cl.push(rr*6+cc)}
+      if(ok){cl.forEach(function(x){f[x]=1});ships.push(cl);break}
+    }
+  });
+  return {f:f,ships:ships};
+}
+function pickStatus(g,p,msg){
+  if(g==='du-castle')return '<p class="dmsg">'+p.name+': Was machst du?</p><div class="row"><button class="btn" id="c-att">⚔ Angreifen</button><button class="btn ghost" id="c-wall">🧱 Mauer bauen</button></div>';
+  if(g==='du-ship')return '<p class="dmsg">'+(msg?msg+' ':'')+p.name+': Tippe auf ein Feld im Meer.</p>';
+  return '<p class="dmsg">'+p.name+': '+(g==='du-4'?'Tippe auf eine Spalte':g==='du-mem'?'Tippe zwei Karten an':'Tippe auf ein freies Feld')+'</p>';
+}
+function ropeMove(){
+  var t=D.turn,p=D.p[t];D.rope+=t===0?-1:1;
+  if(Math.abs(D.rope)>=5){D.over=true;duelBoard('over',p.name+' hat gewonnen! Kräftig gezogen.');return}
+  duelBoard('info',p.name+' zieht das Seil zu sich.');
+}
+function castleAct(kind){
+  var me=D.turn,opp=1-me,p=D.p[me];
+  if(kind==='att'){
+    var dmg=3,ab=Math.min(D.wall[opp],dmg);D.wall[opp]-=ab;D.hp[opp]-=dmg-ab;
+    if(D.hp[opp]<=0){D.hp[opp]=0;D.over=true;duelBoard('over',p.name+' erobert die Burg und gewinnt!');return}
+    duelBoard('info',p.name+' greift an. '+(ab?'Die Mauer hält '+ab+' Schaden ab.':'Die Burg wird getroffen.'));
+  }else{
+    D.wall[me]=Math.min(6,D.wall[me]+3);
+    duelBoard('info',p.name+' baut die Mauer höher.');
+  }
+}
+function shipShoot(i){
+  var k=D.turn,t=1-k,p=D.p[k];
+  if(D.over||D.shot[k][i])return;
+  var hit=D.fleet[t][i];D.shot[k][i]=hit?2:1;D.last=i;
+  if(hit){
+    var hits=0,j;for(j=0;j<36;j++)if(D.shot[k][j]===2)hits++;
+    if(hits>=7){D.over=true;duelBoard('over',p.name+' hat alle Schiffe versenkt und gewinnt!');return}
+    var sunk=D.ships[t].some(function(s){return s.indexOf(i)>=0&&s.every(function(x){return D.shot[k][x]===2})});
+    var msg=sunk?'Schiff versenkt!':'Treffer!';
+    if(p.ai){duelBoard('ai',msg+' Der Computer schießt nochmal.');setTimeout(duelAI,1100)}
+    else duelBoard('pick',msg+' Du darfst nochmal.');
+  }else duelBoard('info',p.name+' schießt daneben. Nur Wasser.');
+}
+function shipAI(){
+  var k=D.turn,t=1-k,sh=D.shot[k],c=[],i;
+  var sunkCell={};D.ships[t].forEach(function(s){if(s.every(function(x){return sh[x]===2}))s.forEach(function(x){sunkCell[x]=1})});
+  for(i=0;i<36;i++)if(sh[i]===2&&!sunkCell[i]){
+    var r=Math.floor(i/6),cc=i%6;
+    [[r-1,cc],[r+1,cc],[r,cc-1],[r,cc+1]].forEach(function(p){if(p[0]>=0&&p[0]<6&&p[1]>=0&&p[1]<6&&!sh[p[0]*6+p[1]])c.push(p[0]*6+p[1])});
+  }
+  if(!c.length)for(i=0;i<36;i++)if(!sh[i])c.push(i);
+  shipShoot(pick(c));
 }
 
 window.__lexa={AREAS:AREAS,start:start,S:function(){return S}};
