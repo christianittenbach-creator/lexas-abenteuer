@@ -4,13 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f8a8f">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Lexas Abenteuer</title>
-<meta name="claude:search" content="Lern-App für ein Kind der 3. Klasse in einer Abenteuer-Wildnis mit Türmen, Schreinen und Leuchtgeist. Kurze Spielrunden zu Deutsch (Lesen, Diktat, Rechtschreibstrategien, Sprachgebrauch), Mathe, Englisch, Sachunterricht (Körper und Knochen) und Musik. Ermutigende Rückmeldung, Sterne und Funkelsteine als Belohnung, Hell- und Dunkelmodus, läuft komplett offline in einer Datei.">
+<meta name="claude:search" content="Lern-App für ein Kind der 3. Klasse in einer Abenteuer-Wildnis mit Türmen, Schreinen und Leuchtgeist. Kurze Spielrunden zu Deutsch (Lesen, Diktat, Rechtschreibstrategien, Sprachgebrauch), Mathe, Englisch, Sachunterricht (Körper und Knochen) und Musik. Ermutigende Rückmeldung, Sterne und Funkelsteine als Belohnung, Vier gewinnt als Duell für zwei Spieler, Hell- und Dunkelmodus, läuft komplett offline in einer Datei.">
 <style>
 /* Plan: eine schmale App-Spalte. Wildnis-Palette aus Türkis, Moos, Gold und Himmelblau; Leuchtfarbe nur für Belohnungen. Kein Rot: Hinweise sind amber. */
 :root{--bg:#e4efe9;--card:#fbfaf2;--ink:#1f3338;--mute:#587177;--line:#c5d9d1;--glow:#7fe3e8;--gold:#d9a22b;--ok:#2a7f50;--okbg:#dcf2e4;--hint:#8a5d0a;--hintbg:#fdf0d0;--sky1:#bfe6ef;--sky2:#f2f0d6;--sun:#ffd76a;--m1:#9ec4c6;--m2:#7ba5ab;--h1:#86b972;--h2:#5f9444;--ui:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;--body:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -150,6 +147,43 @@ button{cursor:pointer}
 .orbs{display:flex;justify-content:center;gap:6px;margin:12px 0 22px;flex-wrap:wrap}
 .orbs i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--glow) 55%,#2aa4ad);box-shadow:0 0 10px var(--glow)}
 .orbs i.dim{background:var(--line);box-shadow:none}
+</style>
+
+<style>
+.duel-h{display:flex;gap:10px;margin-bottom:12px}
+.pl{flex:1;min-width:0;border:3px solid var(--line);border-radius:18px;padding:8px 12px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl.on{border-color:var(--pc)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--pc);margin-right:8px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:#2a5fa0;padding:8px;border-radius:16px;margin-bottom:12px}
+.cell{aspect-ratio:1;border-radius:50%;background:var(--bg)}
+.cell.p0{background:#f2c230}
+.cell.p1{background:#8456c4}
+.cell.last{box-shadow:0 0 0 3px #fff}
+.cell.win{box-shadow:0 0 0 4px #fff,0 0 14px 5px var(--glow)}
+.cols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 8px;margin-bottom:6px}
+.colbtn{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px 0;font-weight:800;font-size:1.1rem}
+.colbtn:disabled{opacity:.3}
+.dmsg{text-align:center;font-family:var(--ui);font-weight:800;font-size:1.2rem;margin:0 0 12px}
+.pset{border:3px solid var(--pc);border-radius:18px;padding:12px;margin-bottom:12px;background:var(--card)}
+.pset .ph{font-family:var(--ui);font-weight:800;margin-bottom:8px}
+.pset .tin{font-size:1.2rem;padding:10px;margin-bottom:8px}
+.sg{display:flex;gap:6px;margin-bottom:8px}
+.sg button{flex:1;border:3px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;font-weight:800}
+.sg button.on{background:var(--pc);border-color:var(--pc);color:#fff}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#2a5fa0;padding:10px;border-radius:16px;margin-bottom:12px}
+.ttt .cell{border:0;width:100%;padding:0}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.mc{aspect-ratio:1;border-radius:14px;border:3px solid var(--line);background:#2a5fa0;color:#fff;font-size:1.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0}
+.mc.up{background:var(--card);color:inherit}
+.mc.m0{border-color:#d9a22b;background:var(--card);color:inherit;opacity:1}
+.mc.m1{border-color:#8456c4;background:var(--card);color:inherit;opacity:1}
+.mc:disabled{opacity:1}
+.trk{margin-bottom:12px}.trk .tl{font-weight:800;margin:8px 0 4px}
+.trk .tr{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}
+.trk .tr i{height:18px;border-radius:5px;background:var(--line)}
+.trk .tr i.f{background:var(--pc)}
+.trk .tr i.me{outline:2px solid var(--pc);outline-offset:1px}
+
 </style>
 
 <script>
@@ -365,6 +399,7 @@ var IC={
 };
 function G(id,title,sub,make){return {id:id,title:title,sub:sub,make:make}}
 function pickN(bank){return function(){return shuffle(bank()).slice(0,ROUND)}}
+IC.duel='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="currentColor"/><circle cx="17" cy="7" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="3.5" fill="currentColor"/></svg>';
 var AREAS=[
  {id:'de',title:'Deutsch',sub:'Lesen, Rechtschreibung, Sprache',c:'#1b7f84',on:'#ffffff',icon:IC.book,groups:[
   {name:'Lesen',games:[G('de-lesen','Lesen und Verstehen','Kurze Geschichten',pickN(bankLesen))]},
@@ -396,7 +431,8 @@ var AREAS=[
   G('mu-ton','Töne-Schrein','Höher oder tiefer?',pickN(bankTon)),
   G('mu-dyn','Laut und leise','Musik-Wörter',pickN(bankDyn)),
   G('mu-ins','Instrumente','Welche Gruppe?',pickN(bankIns)),
-  G('mu-nw','Notenwerte','Wie lange dauert sie?',pickN(bankNW))]}]}
+  G('mu-nw','Notenwerte','Wie lange dauert sie?',pickN(bankNW))]}]},
+ {id:'du',title:'Duell',sub:'Spiele für zwei',c:'#b5348a',on:'#ffffff',noStars:true,icon:IC.duel,groups:[{name:'Zu zweit',games:[G('du-4','Vier gewinnt','Aufgaben lösen, Steine setzen',function(){return []}),G('du-ttt','Drei gewinnt','Schnell und knifflig',function(){return []}),G('du-mem','Memory-Duell','Aufgabe lösen, Karten aufdecken',function(){return []}),G('du-race','Wettlauf','Wer ist zuerst im Ziel?',function(){return []})]}]}
 ];
 function areaStars(a){var t=0,m=0;a.groups.forEach(function(g){g.games.forEach(function(x){t+=store.stars[x.id]||0;m+=3})});return [t,m]}
 function starsHtml(n){return '<span class="stars" aria-label="'+n+' von 3 Sternen">'+[1,2,3].map(function(i){return i<=n?'★':'<i>★</i>'}).join('')+'</span>'}
@@ -422,7 +458,7 @@ function home(){
   var tot=0,max=0;AREAS.forEach(function(a){var s=areaStars(a);tot+=s[0];max+=s[1]});
   app.innerHTML='<div class="hero">'+heroSvg()+'<button class="themebtn" id="theme" aria-label="Hell oder Dunkel wechseln">◐</button><h1>Hallo Lexa!</h1><p>Welches Abenteuer wagst du heute?</p></div>'+
   '<div class="rank"><span class="pill">'+rankName(store.orbs)+'</span><span class="pill">Funkelsteine <b>'+store.orbs+'</b></span><span class="pill">Sterne <b>'+tot+'</b> von '+max+'</span></div>'+
-  '<div class="list">'+AREAS.map(function(a){var s=areaStars(a);return '<button class="acard" data-id="'+a.id+'" '+sty(a)+'><span class="aicon">'+a.icon+'</span><span><h2>'+a.title+'</h2><small>'+a.sub+'</small></span><span class="stars">'+s[0]+'<i>/'+s[1]+'</i> ★</span></button>'}).join('')+'</div>';
+  '<div class="list">'+AREAS.map(function(a){var s=areaStars(a);return '<button class="acard" data-id="'+a.id+'" '+sty(a)+'><span class="aicon">'+a.icon+'</span><span><h2>'+a.title+'</h2><small>'+a.sub+'</small></span>'+(a.noStars?'<span class="stars">2 Spieler</span>':'<span class="stars">'+s[0]+'<i>/'+s[1]+'</i> ★</span>')+'</button>'}).join('')+'</div>';
   app.querySelectorAll('.acard').forEach(function(b){b.addEventListener('click',function(){area(b.dataset.id)})});
   $('#theme').addEventListener('click',function(){store.theme=store.theme==='auto'?'dark':store.theme==='dark'?'light':'auto';persist();applyTheme()});
   window.scrollTo(0,0);
@@ -431,7 +467,7 @@ function byArea(id){return AREAS.filter(function(a){return a.id===id})[0]}
 function area(id){
   var a=byArea(id);S={view:'area',a:a};
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">'+a.title+'</h1>'+
-  a.groups.map(function(g){return (a.groups.length>1||g.name!==a.title?'<div class="gh">'+g.name+'</div>':'')+'<div class="list">'+g.games.map(function(x){return '<button class="acard" data-id="'+x.id+'" style="--c:'+a.c+';--on:'+a.on+'"><span class="aicon" style="font-size:1.4rem">'+a.icon+'</span><span><h2>'+x.title+'</h2><small>'+x.sub+'</small></span>'+starsHtml(store.stars[x.id]||0)+'</button>'}).join('')+'</div>'}).join('')+'</div>';
+  a.groups.map(function(g){return (a.groups.length>1||g.name!==a.title?'<div class="gh">'+g.name+'</div>':'')+'<div class="list">'+g.games.map(function(x){return '<button class="acard" data-id="'+x.id+'" style="--c:'+a.c+';--on:'+a.on+'"><span class="aicon" style="font-size:1.4rem">'+a.icon+'</span><span><h2>'+x.title+'</h2><small>'+x.sub+'</small></span>'+(a.noStars?'':starsHtml(store.stars[x.id]||0))+'</button>'}).join('')+'</div>'}).join('')+'</div>';
   $('#back').addEventListener('click',home);
   app.querySelectorAll('.acard').forEach(function(b){b.addEventListener('click',function(){start(b.dataset.id)})});
   window.scrollTo(0,0);
@@ -440,6 +476,7 @@ function area(id){
 /* ================= Runde ================= */
 function findGame(id){var r=null;AREAS.forEach(function(a){a.groups.forEach(function(g){g.games.forEach(function(x){if(x.id===id)r={g:x,a:a}})})});return r}
 function start(id){
+  if(DGAMES[id])return duelSetup(id);
   var f=findGame(id);
   S={view:'quiz',a:f.a,g:f.g,qs:f.g.make().slice(0,ROUND),i:0,first:0,orbs:0,locked:false,val:'',sel:[]};
   S.qs.forEach(function(q){q.tries=0});
@@ -465,7 +502,7 @@ function quiz(){
   if(q.kind==='type'&&!hasSpeech&&!q.eng)vis='<p class="mem" id="mem">'+q.answer+'</p>';
   var qtxt=q.kind==='type'&&!hasSpeech&&!q.eng?'Merke dir das gut. Gleich verschwindet es.':q.q;
   var prog='';for(i=0;i<S.qs.length;i++)prog+='<i class="'+(i<S.i?'done':i===S.i?'now':'')+'"></i>';
-  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ '+a.title+'</button><span class="cnt">'+(S.i+1)+' von '+S.qs.length+'</span></div><div class="prog">'+prog+'</div><div class="qcard">'+vis+'<p class="q'+(q.sm||q.small?' sm':'')+'">'+qtxt+'</p></div>'+inp+'<div class="fb" id="fb" hidden></div></div>';
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ '+a.title+'</button><span class="cnt">'+(S.duel?S.duel:(S.i+1)+' von '+S.qs.length)+'</span></div>'+(S.duel?'':'<div class="prog">'+prog+'</div>')+'<div class="qcard">'+vis+'<p class="q'+(q.sm||q.small?' sm':'')+'">'+qtxt+'</p></div>'+inp+'<div class="fb" id="fb" hidden></div></div>';
   $('#back').addEventListener('click',function(){area(a.id)});
   if(q.kind==='choice'){
     app.querySelectorAll('.choice').forEach(function(b){b.addEventListener('click',function(){onChoice(b)})});
@@ -495,10 +532,10 @@ function fb(kind,msg,final,q){
   var el=$('#fb'),last=S.i===S.qs.length-1;
   el.hidden=false;el.className='fb '+kind;
   var say=final&&q.say&&hasSpeech;
-  el.innerHTML='<p>'+msg+'</p>'+(final?'<div class="row">'+(say?'<button class="btn ghost spk" id="say">'+SPK+'Anhören</button>':'')+'<button class="btn" id="next">'+(last?'Fertig':'Weiter')+'</button></div>':'');
+  el.innerHTML='<p>'+msg+'</p>'+(final?'<div class="row">'+(say?'<button class="btn ghost spk" id="say">'+SPK+'Anhören</button>':'')+'<button class="btn" id="next">'+(last&&!S.onDone?'Fertig':'Weiter')+'</button></div>':'');
   if(final){
     if(say){$('#say').addEventListener('click',function(){speak(q.say,q.sayLang,.8)});if(q.kind==='choice')speak(q.say,q.sayLang,.8)}
-    $('#next').addEventListener('click',function(){if(last)finish();else{S.i++;quiz()}});
+    $('#next').addEventListener('click',function(){if(last){if(S.onDone)S.onDone(S.orbs>0);else finish()}else{S.i++;quiz()}});
     $('#next').focus({preventScroll:true});
     try{$('#next').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
   }
@@ -597,10 +634,274 @@ function finish(){
   S.view='result';window.scrollTo(0,0);
 }
 
+/* ================= Duell: Vier gewinnt ================= */
+var ROWS=6,COLS=7;
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function genSchr5(){
+  var t=rnd(1,6),a,b,q,ans,h;
+  if(t===1){a=rnd(1200,9999);b=rnd(1200,9999);q=fmt(a)+' + '+fmt(b);ans=a+b;h='Untereinander schreiben, bei den Einern anfangen, Übertrag nicht vergessen.'}
+  else if(t===2){a=rnd(3000,9999);b=rnd(1000,a-100);q=fmt(a)+' − '+fmt(b);ans=a-b;h='Untereinander schreiben, bei den Einern anfangen.'}
+  else if(t===3){a=rnd(120,999);b=rnd(3,9);q=fmt(a)+' × '+b;ans=a*b;h='Rechne Hunderter, Zehner und Einer einzeln mal '+b+' und addiere.'}
+  else if(t===4){a=rnd(12,99);b=rnd(11,29);q=a+' × '+b;ans=a*b;h='Zerlege '+b+' in Zehner und Einer und rechne zwei Teilaufgaben.'}
+  else{b=rnd(3,9);var qq=rnd(50,999);a=b*qq;q=fmt(a)+' ÷ '+b;ans=qq;h='Teile Stelle für Stelle. Zur Probe mal '+b+'.'}
+  return numQ(q,q+' = ?',ans,h);
+}
+function genKl5(){
+  var t=rnd(1,6),a,b,c,d,q,ans;
+  if(t===1){a=rnd(2,20);b=rnd(2,9);c=rnd(2,9);q=a+' + '+b+' × '+c;ans=a+b*c}
+  else if(t===2){a=rnd(2,12);b=rnd(2,12);c=rnd(2,9);q='('+a+' + '+b+') × '+c;ans=(a+b)*c}
+  else if(t===3){b=rnd(2,9);c=rnd(2,9);a=b*c+rnd(1,20);q=a+' − '+b+' × '+c;ans=a-b*c}
+  else if(t===4){a=rnd(2,9);b=rnd(2,9);c=rnd(1,a*b-1);q=a+' × '+b+' − '+c;ans=a*b-c}
+  else if(t===5){b=rnd(2,9);var qq=rnd(2,12);a=b*qq;c=rnd(2,20);q=a+' ÷ '+b+' + '+c;ans=qq+c}
+  else{a=rnd(2,15);b=rnd(2,9);c=rnd(2,9);d=rnd(1,b*c+a-1);q=a+' + '+b+' × '+c+' − '+d;ans=a+b*c-d}
+  return numQ(q,q+' = ?',ans,'Klammern zuerst. Dann Punkt vor Strich.');
+}
+function genMul3(){var a=rnd(110,999),b=rnd(12,49);return numQ(a+'x'+b,a+' × '+b+' = ?',a*b,'Zerlege '+b+' in Zehner und Einer, rechne zwei Teilaufgaben und addiere.')}
+function genProz(){
+  var p=pick([10,20,25,50]),base=rnd(1,15)*40;
+  var h={10:'10 % ist ein Zehntel: durch 10 teilen.',20:'20 % ist ein Fünftel: durch 5 teilen.',25:'25 % ist ein Viertel: durch 4 teilen.',50:'50 % ist die Hälfte: durch 2 teilen.'}[p];
+  return numQ('p'+p+'x'+base,p+' % von '+base+' = ?',base*p/100,h);
+}
+var D5_DASS=[['Ich glaube, ___ es bald regnet.','dass'],['___ Fahrrad ist neu.','das'],['Er sagt, ___ er müde ist.','dass'],['Wo ist ___ Buch?','das'],['Ich weiß, ___ du recht hast.','dass'],['Das Auto, ___ dort steht, gehört Opa.','das'],['Es ist schön, ___ du da bist.','dass'],['Sie hofft, ___ die Sonne scheint.','dass']];
+function bankDass5(){return D5_DASS.map(function(d){var cap=d[0].indexOf('___')===0,o=cap?['Das','Dass']:['das','dass'],ans=d[1]==='das'?o[0]:o[1];return fixedQ('d'+d[0],'das oder dass?',o,ans,{vis:'<p class="sent" style="font-size:1.2rem">'+d[0]+'</p>',two:true,big:true,sm:true,hint:'Ersatzprobe: Passt „dieses“ oder „welches“? Dann „das“ mit einem s. Sonst „dass“.'})})}
+var D5_S=[['Stra_e','ß','Straße'],['Fu_','ß','Fuß'],['Flu_','ss','Fluss'],['mü_en','ss','müssen'],['hei_en','ß','heißen'],['Hau_','s','Haus'],['Wa_er','ss','Wasser'],['gro_','ß','groß'],['Schlo_','ss','Schloss'],['flie_en','ß','fließen']];
+var D5_SH={'ß':'Der Vokal davor ist lang oder ein Doppellaut, also ß.','ss':'Der Vokal davor ist kurz, also ss.','s':'Verlängere das Wort: weiches s, also s.'};
+function bankSLaut5(){return D5_S.map(function(w){return fixedQ('sl'+w[0],'s, ss oder ß?',['s','ss','ß'],w[1],{vis:'<div class="gapw">'+w[0].replace('_','<u>&nbsp;</u>')+'</div>',three:true,big:true,hint:D5_SH[w[1]]+' ('+w[2]+')'})})}
+var D5_G=[['My brother ___ twelve years old.','is','are','am','Zu he/she/it gehört „is“.'],['We ___ in the same class.','are','is','am','Zu we/you/they gehört „are“.'],['She ___ got a new bike.','has','have','is','Zu he/she/it gehört „has got“.'],['My father ___ to work by car.','goes','go','going','Bei he/she/it bekommt das Verb ein -s oder -es.'],['Tom ___ like pizza.','doesn’t','don’t','isn’t','Bei he/she/it verneint man mit „doesn’t“.'],['one child, two ___','children','childs','childes','Unregelmäßiger Plural: child, children.'],['one mouse, two ___','mice','mouses','mices','Unregelmäßiger Plural: mouse, mice.'],['one city, two ___','cities','citys','cityes','-y nach Konsonant wird zu -ies.'],['___ is your birthday? – In May.','When','Where','Who','Nach der Zeit fragt man mit „When“.'],['There ___ three books on the desk.','are','is','am','Bei mehreren Dingen heißt es „there are“.']];
+function bankGram5(){return D5_G.map(function(g){return choiceQ('g'+g[0],'<small>Welche Form passt?</small>'+g[0],g[1],[g[2],g[3]],{sm:true,hint:g[4]})})}
+var D5_W=[['Der *Hund* bellt.','Nomen'],['Der Hund *bellt*.','Verb'],['Der *schnelle* Hund rennt.','Adjektiv'],['*Der* Hund bellt.','Artikel'],['*Er* liest ein Buch.','Pronomen'],['Das Buch liegt *auf* dem Tisch.','Präposition'],['Ein *mutiger* Junge half uns.','Adjektiv'],['Wir *lachen* viel.','Verb']];
+function bankWart5(){return D5_W.map(function(w){return fixedQ('w'+w[0],'Welche Wortart ist das markierte Wort?',['Nomen','Verb','Adjektiv','Artikel','Pronomen','Präposition'],w[1],{vis:'<p class="sent" style="font-size:1.2rem">'+w[0].replace(/\*(.+?)\*/,'<b>$1</b>')+'</p>',two:true,sm:true,hint:'Überlege, was das Wort im Satz macht: Name, Tätigkeit, Eigenschaft, Begleiter, Stellvertreter oder Ortsangabe.'})})}
+var POOLS={
+ 1:[genPM,genMal,genUhr,function(){return pick(bankMerk())},function(){return pick(bankVoc())},function(){return pick(bankSZ())},function(){return pick(bankKW())}],
+ 2:[genSchr5,genKl5,function(){return pick(bankDass5())},function(){return pick(bankSLaut5())},function(){return pick(bankGram5())},function(){return pick(bankWart5())}],
+ 3:[genMul3,genKl5,genProz,function(){return pick(bankDass5())},function(){return pick(bankGram5())},function(){return pick(bankSLaut5())}]
+};
+function duelQ(level){var q=pick(POOLS[level])();q.tries=0;return q}
+function newBoard(){var b=[],r,c;for(r=0;r<ROWS;r++){b.push([]);for(c=0;c<COLS;c++)b[r].push(-1)}return b}
+function dropRow(b,c){for(var r=ROWS-1;r>=0;r--){if(b[r][c]===-1)return r}return -1}
+function fourLine(b,r,c,p){
+  var dirs=[[0,1],[1,0],[1,1],[1,-1]],i,k,rr,cc;
+  for(i=0;i<4;i++){
+    var dr=dirs[i][0],dc=dirs[i][1],cells=[[r,c]];
+    for(k=1;k<4;k++){rr=r+dr*k;cc=c+dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS||b[rr][cc]!==p)break;cells.push([rr,cc])}
+    for(k=1;k<4;k++){rr=r-dr*k;cc=c-dc*k;if(rr<0||rr>=ROWS||cc<0||cc>=COLS||b[rr][cc]!==p)break;cells.push([rr,cc])}
+    if(cells.length>=4)return cells;
+  }
+  return null;
+}
+function aiCol(b,me){
+  var opp=1-me,cols=[],c,r,i;
+  for(c=0;c<COLS;c++){if(dropRow(b,c)>=0)cols.push(c)}
+  for(var pass=0;pass<2;pass++){
+    var who=pass===0?me:opp;
+    if(pass===1&&Math.random()<.3)break;
+    for(i=0;i<cols.length;i++){c=cols[i];r=dropRow(b,c);b[r][c]=who;var w=fourLine(b,r,c,who);b[r][c]=-1;if(w)return c}
+  }
+  var wt=[1,2,3,4,3,2,1],best=cols[0],bs=-99;
+  cols.forEach(function(c){
+    var r=dropRow(b,c),s=wt[c]+Math.random()*2.5;
+    if(r>0){b[r][c]=me;b[r-1][c]=opp;if(fourLine(b,r-1,c,opp))s-=10;b[r-1][c]=-1;b[r][c]=-1}
+    if(s>bs){bs=s;best=c}
+  });
+  return best;
+}
+var DSET=null,D=null,DG='du-4',PCOL=['#d9a22b','#8456c4'];
+var DGAMES={
+ 'du-4':{t:'Vier gewinnt',d:'Löse deine Aufgabe, dann darfst du einen Stein setzen. Wer zuerst vier in einer Reihe hat, gewinnt.'},
+ 'du-ttt':{t:'Drei gewinnt',d:'Richtige Antwort, dann setzt du ein Zeichen. Wer zuerst drei in einer Reihe hat, gewinnt.'},
+ 'du-mem':{t:'Memory-Duell',d:'Richtige Antwort, dann darfst du zwei Karten aufdecken. Ein Pärchen darfst du behalten und bist nochmal dran.'},
+ 'du-race':{t:'Wettlauf',d:'Richtige Antwort, dann würfelst du 1 bis 3 und gehst vor. Wer zuerst im Ziel ist, gewinnt.'}
+};
+var TLINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+var MSYM=['🦊','🐸','🐙','🦋','🍎','🌈','⚽','🎈'];
+function tttWin(b,p){for(var i=0;i<8;i++){var l=TLINES[i];if(b[l[0]]===p&&b[l[1]]===p&&b[l[2]]===p)return l}return null}
+function aiTTT(b,me){
+  var opp=1-me,i,e=[];for(i=0;i<9;i++)if(b[i]===-1)e.push(i);
+  for(var pass=0;pass<2;pass++){var who=pass?opp:me;
+    if(pass&&Math.random()<.25)break;
+    for(i=0;i<e.length;i++){b[e[i]]=who;var w=tttWin(b,who);b[e[i]]=-1;if(w)return e[i]}}
+  if(b[4]===-1&&Math.random()<.7)return 4;
+  var cor=e.filter(function(x){return [0,2,6,8].indexOf(x)>=0});
+  if(cor.length&&Math.random()<.6)return pick(cor);
+  return pick(e);
+}
+function duelSetup(g){
+  if(g)DG=g;
+  if(!DSET)DSET=[{name:'Lexa',level:1,ai:false},{name:'Chris',level:3,ai:false}];
+  var a=byArea('du');S={view:'duel-setup',a:a};
+  var lv=['Klasse 3','Klasse 5','Erwachsene'];var NAMES=[['Lexa',1],['Juli',2],['Ariane',3],['Chris',3]];
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Duell</button></div><h1 class="atitle">'+DGAMES[DG].t+'</h1><p style="color:var(--mute);margin:4px 0 14px">'+DGAMES[DG].d+' Jeder bekommt Aufgaben auf dem eigenen Niveau, so ist es fair.</p>'+
+  DSET.map(function(p,i){
+    var h='<div class="pset" style="--pc:'+PCOL[i]+'"><div class="ph"><span class="dot"></span>Spieler '+(i+1)+'</div>';
+    if(i===1)h+='<div class="sg"><button data-p="1" data-ai="0" class="'+(p.ai?'':'on')+'">Mensch</button><button data-p="1" data-ai="1" class="'+(p.ai?'on':'')+'">Computer</button></div>';
+    if(!p.ai){
+      h+='<input class="tin" data-n="'+i+'" type="text" maxlength="12" autocomplete="off" value="'+p.name.replace(/"/g,'')+'" aria-label="Name von Spieler '+(i+1)+'"><div class="sg">'+NAMES.map(function(n){return '<button data-p="'+i+'" data-nm="'+n[0]+'" data-nl="'+n[1]+'" class="'+(p.name===n[0]?'on':'')+'">'+n[0]+'</button>'}).join('')+'</div><div class="sg">'+lv.map(function(l,k){return '<button data-p="'+i+'" data-lv="'+(k+1)+'" class="'+(p.level===k+1?'on':'')+'">'+l+'</button>'}).join('')+'</div>';
+    }
+    return h+'</div>';
+  }).join('')+'<div class="row"><button class="btn" id="go">Spiel starten</button></div></div>';
+  $('#back').addEventListener('click',function(){area('du')});
+  app.querySelectorAll('.tin').forEach(function(t){t.addEventListener('input',function(){DSET[+t.dataset.n].name=t.value})});
+  app.querySelectorAll('.sg button').forEach(function(b){b.addEventListener('click',function(){
+    var p=DSET[+b.dataset.p];
+    if(b.dataset.ai!==undefined)p.ai=b.dataset.ai==='1';
+    if(b.dataset.lv)p.level=+b.dataset.lv;
+    if(b.dataset.nm){p.name=b.dataset.nm;p.level=+b.dataset.nl}
+    duelSetup();
+  })});
+  $('#go').addEventListener('click',duelStart);
+  window.scrollTo(0,0);
+}
+function duelStart(){
+  var ps=DSET.map(function(p,i){return {name:p.ai?'Computer':(p.name.trim()||('Spieler '+(i+1))),level:p.level,ai:p.ai}});
+  D={g:DG,p:ps,turn:rnd(0,1),over:false,last:null,win:null,keep:false,score:[0,0],pos:[0,0],len:20,open:[],seen:{}};
+  if(DG==='du-4')D.b=newBoard();
+  else if(DG==='du-ttt')D.b=[-1,-1,-1,-1,-1,-1,-1,-1,-1];
+  else if(DG==='du-mem'){D.cards=shuffle(MSYM.concat(MSYM));D.own=D.cards.map(function(){return -1})}
+  duelTurn();
+}
+function duelTurn(){
+  if(D.p[D.turn].ai){duelBoard('ai');setTimeout(duelAI,900)}else duelBoard('ready');
+}
+function duelBoard(mode,msg){
+  var a=byArea('du');S={view:'duel',a:a};
+  var p=D.p[D.turn],r,c,i,g=D.g;
+  var head='<div class="duel-h">'+D.p.map(function(q,k){
+    var extra=g==='du-mem'?' · '+D.score[k]:'';
+    return '<div class="pl'+(k===D.turn&&!D.over?' on':'')+'" style="--pc:'+PCOL[k]+'"><span class="dot"></span><b>'+q.name+'</b>'+extra+'</div>'}).join('')+'</div>';
+  var body='';
+  if(g==='du-4'){
+    var cols='';
+    if(mode==='pick'){cols='<div class="cols">';for(c=0;c<COLS;c++)cols+='<button class="colbtn" data-c="'+c+'" aria-label="Spalte '+(c+1)+'"'+(dropRow(D.b,c)<0?' disabled':'')+'>▼</button>';cols+='</div>'}
+    var cells='';
+    for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++){
+      var v=D.b[r][c],cl='cell'+(v>=0?' p'+v:'');
+      if(D.last&&D.last[0]===r&&D.last[1]===c)cl+=' last';
+      if(D.win&&D.win.some(function(x){return x[0]===r&&x[1]===c}))cl+=' win';
+      cells+='<div class="'+cl+'"></div>';
+    }
+    body=cols+'<div class="board">'+cells+'</div>';
+  }else if(g==='du-ttt'){
+    body='<div class="ttt">';
+    for(i=0;i<9;i++){
+      var v2=D.b[i],cl2='cell'+(v2>=0?' p'+v2:'');
+      if(D.last===i)cl2+=' last';
+      if(D.win&&D.win.indexOf(i)>=0)cl2+=' win';
+      body+='<button class="'+cl2+'" data-t="'+i+'" aria-label="Feld '+(i+1)+'"'+(mode==='pick'&&v2===-1?'':' disabled')+'></button>';
+    }
+    body+='</div>';
+  }else if(g==='du-mem'){
+    body='<div class="mem">';
+    for(i=0;i<16;i++){
+      var m=D.own[i],up=D.open.indexOf(i)>=0;
+      body+='<button class="mc'+(m>=0?' m'+m:'')+(up?' up':'')+'" data-m="'+i+'" aria-label="Karte '+(i+1)+'"'+(mode==='pick'&&m<0&&!up?'':' disabled')+'>'+((m>=0||up)?D.cards[i]:'?')+'</button>';
+    }
+    body+='</div>';
+  }else{
+    body='<div class="trk">'+D.p.map(function(q,k){
+      var t='';for(var j=1;j<=D.len;j++)t+='<i class="'+(j<=D.pos[k]?'f':'')+(j===D.pos[k]?' me':'')+'" style="--pc:'+PCOL[k]+'"></i>';
+      return '<div class="tl" style="--pc:'+PCOL[k]+'"><span class="dot"></span>'+q.name+': Feld '+D.pos[k]+' von '+D.len+(D.pos[k]>=D.len?' 🏁':'')+'</div><div class="tr" style="--pc:'+PCOL[k]+'">'+t+'</div>';
+    }).join('')+'</div>';
+  }
+  var status='';
+  if(mode==='ready')status='<p class="dmsg">'+p.name+' ist dran</p><div class="row"><button class="btn" id="ask">Aufgabe starten</button></div>';
+  else if(mode==='pick')status='<p class="dmsg">'+p.name+': '+(g==='du-4'?'Tippe auf eine Spalte':g==='du-mem'?'Tippe zwei Karten an':'Tippe auf ein freies Feld')+'</p>';
+  else if(mode==='ai')status='<p class="dmsg">Der Computer überlegt …</p>';
+  else if(mode==='info')status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="nx">Weiter</button></div>';
+  else status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="again">Nochmal spielen</button><button class="btn ghost" id="set">Einstellungen</button></div>';
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Duell</button></div>'+head+body+status+'</div>';
+  $('#back').addEventListener('click',function(){area('du')});
+  app.querySelectorAll('.colbtn').forEach(function(b){b.addEventListener('click',function(){duelPlace(+b.dataset.c)})});
+  app.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){tttPlace(+b.dataset.t)})});
+  app.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){memFlip(+b.dataset.m)})});
+  var el;
+  if((el=$('#ask')))el.addEventListener('click',duelAsk);
+  if((el=$('#nx')))el.addEventListener('click',duelNext);
+  if((el=$('#again')))el.addEventListener('click',duelStart);
+  if((el=$('#set')))el.addEventListener('click',function(){duelSetup()});
+  window.scrollTo(0,0);
+}
+function duelAsk(){
+  var p=D.p[D.turn],q=duelQ(p.level);
+  S={view:'quiz',a:byArea('du'),g:{id:D.g,title:'Duell'},qs:[q],i:0,first:0,orbs:0,locked:false,val:'',sel:[],duel:p.name+' ist dran',
+     onDone:function(ok){if(ok)duelCorrect();else duelBoard('info',p.name+': Diesmal kein Stein. Das passiert jedem. Nächster Zug!')}};
+  quiz();
+}
+function duelCorrect(){
+  if(D.g==='du-race')raceMove();
+  else{D.open=[];duelBoard('pick')}
+}
+function duelNext(){
+  if(!D.keep)D.turn=1-D.turn;
+  D.keep=false;D.open=[];
+  duelTurn();
+}
+function duelAI(){
+  if(!D||D.over||S.view!=='duel')return;
+  if(D.g==='du-4')duelPlace(aiCol(D.b,D.turn));
+  else if(D.g==='du-ttt')tttPlace(aiTTT(D.b,D.turn));
+  else if(D.g==='du-mem')memAI();
+  else{if(Math.random()<.7)raceMove();else duelBoard('info','Der Computer hat diesmal nicht gewusst, wie es geht. Nächster Zug!')}
+}
+function duelPlace(c){
+  var r=dropRow(D.b,c);if(r<0||D.over)return;
+  D.b[r][c]=D.turn;D.last=[r,c];
+  var w=fourLine(D.b,r,c,D.turn);
+  if(w){D.over=true;D.win=w;duelBoard('over',D.p[D.turn].name+' gewinnt! Vier in einer Reihe.');return}
+  if(D.b[0].every(function(x){return x!==-1})){D.over=true;duelBoard('over','Unentschieden. Das Brett ist voll.');return}
+  duelNext();
+}
+function tttPlace(i){
+  if(D.over||D.b[i]!==-1)return;
+  D.b[i]=D.turn;D.last=i;
+  var w=tttWin(D.b,D.turn);
+  if(w){D.over=true;D.win=w;duelBoard('over',D.p[D.turn].name+' gewinnt! Drei in einer Reihe.');return}
+  if(D.b.every(function(x){return x!==-1})){D.over=true;duelBoard('over','Unentschieden. Gut gespielt, ihr beiden!');return}
+  duelNext();
+}
+function memFlip(i){
+  if(D.over||D.own[i]>=0||D.open.indexOf(i)>=0||D.open.length>=2)return;
+  D.open.push(i);D.seen[i]=true;
+  if(D.open.length<2){duelBoard('pick');return}
+  var a=D.open[0],b=D.open[1],p=D.p[D.turn];
+  if(D.cards[a]===D.cards[b]){
+    D.own[a]=D.own[b]=D.turn;D.score[D.turn]++;D.open=[];
+    if(D.own.every(function(x){return x>=0})){
+      D.over=true;
+      var s0=D.score[0],s1=D.score[1];
+      duelBoard('over',s0===s1?'Unentschieden: '+s0+' zu '+s1+' Pärchen.':D.p[s0>s1?0:1].name+' gewinnt mit '+Math.max(s0,s1)+' zu '+Math.min(s0,s1)+' Pärchen!');
+      return;
+    }
+    D.keep=true;
+    duelBoard('info','Pärchen! '+p.name+' darf nochmal.');
+  }else{
+    duelBoard('info','Kein Pärchen. Merk dir die Karten gut!');
+  }
+}
+function memAI(){
+  var free=[],i,known={};
+  for(i=0;i<16;i++)if(D.own[i]<0){free.push(i);if(D.seen[i]&&Math.random()<.75)(known[D.cards[i]]=known[D.cards[i]]||[]).push(i)}
+  var first=null,second=null,k;
+  for(k in known)if(known[k].length>=2){first=known[k][0];second=known[k][1];break}
+  if(first===null){
+    var unseen=free.filter(function(x){return !D.seen[x]});
+    first=pick(unseen.length?unseen:free);
+    var kk=known[D.cards[first]]&&known[D.cards[first]].filter(function(x){return x!==first});
+    if(kk&&kk.length)second=kk[0];
+    else{var rest=free.filter(function(x){return x!==first&&!D.seen[x]});if(!rest.length)rest=free.filter(function(x){return x!==first});second=pick(rest)}
+  }
+  memFlip(first);
+  setTimeout(function(){if(D&&!D.over&&S.view==='duel')memFlip(second)},900);
+}
+function raceMove(){
+  var t=D.turn,n=rnd(1,3),p=D.p[t];
+  D.pos[t]=Math.min(D.len,D.pos[t]+n);
+  if(D.pos[t]>=D.len){D.over=true;duelBoard('over',p.name+' ist im Ziel und gewinnt! 🏁');return}
+  duelBoard('info','🎲 '+p.name+' würfelt eine '+n+' und geht '+n+(n===1?' Feld':' Felder')+' vor.');
+}
+
 window.__lexa={AREAS:AREAS,start:start,S:function(){return S}};
 if(hasSpeech){try{speechSynthesis.getVoices()}catch(e){}}
 home();
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
 })();
 </script>
 </body>
