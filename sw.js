@@ -1,4 +1,4 @@
-var C='lexa-v8',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+var C='lexa-v9',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:'reload'})}))}));self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}));self.clients.claim()});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-store'}).then(function(res){var cp=res.clone();caches.open(C).then(function(c){c.put('./',cp)});return res}).catch(function(){return caches.match('./')||caches.match('index.html')}));return}e.respondWith(caches.match(r).then(function(x){return x||fetch(r)}))});

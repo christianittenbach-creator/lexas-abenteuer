@@ -1278,6 +1278,48 @@ function shipAI(){
   shipShoot(pick(c));
 }
 
+/* ===== Lern-Bonus: Auswertung für die Aufräum-Helden ===== */
+var LKID='lexa',LKEY=KEY+'-lern',LS={};
+try{LS=JSON.parse(localStorage.getItem(LKEY)||'{}')||{}}catch(e){LS={}}
+function lday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var FASTMS={choice:1200,num:2000,type:2500,tap:1200};
+function lsave(){try{var cut=Date.now()-40*864e5;Object.keys(LS).forEach(function(k){if(new Date(k+'T12:00:00').getTime()<cut)delete LS[k]});localStorage.setItem(LKEY,JSON.stringify(LS))}catch(e){}}
+function lcfg(){try{return JSON.parse(localStorage.getItem('helden-cloud')||'null')}catch(e){return null}}
+function lurl(c,d){return c.url.replace(/\/+$/,'')+'/familie/'+encodeURIComponent(c.key)+'/lernen/'+LKID+'/'+d+'.json'}
+var lTimer=null;
+function lsend(){var c=lcfg(),d=lday(),r=LS[d];if(!c||!r)return Promise.resolve(false);r.t=Date.now();return fetch(lurl(c,d),{method:'PUT',body:JSON.stringify(r)}).then(function(x){return x.ok}).catch(function(){return false})}
+function lernRec(q,ok){
+  if(!q||q.rec)return;q.rec=1;
+  var ms=Date.now()-(S.t0||Date.now()),d=lday(),r=LS[d]=LS[d]||{n:0,ok1:0,ok2:0,miss:0,fast:0,ms:0,valid:0};
+  r.n++;r.ms+=Math.min(ms,60000);
+  if(ok&&q.tries===0){r.ok1++;if(ms<(FASTMS[q.kind]||1200))r.fast++;else r.valid++}else if(ok)r.ok2++;else r.miss++;
+  lsave();clearTimeout(lTimer);lTimer=setTimeout(lsend,1500);
+}
+var _quiz=quiz;quiz=function(){S.t0=Date.now();return _quiz.apply(this,arguments)};
+var _judge=judge;judge=function(ok,t){var r=_judge(ok,t);if(r==='ok'||r==='reveal')lernRec(cur(),r==='ok');return r};
+var _home=home;home=function(){_home();
+  var c=lcfg(),b=document.createElement('p');b.className='foot';
+  b.innerHTML='<button class="btn ghost" id="lnk" style="width:auto;padding:8px 16px;font-size:.85rem">👪 Eltern-Verbindung'+(c?' ✓':'')+'</button>';
+  app.appendChild(b);
+  document.getElementById('lnk').addEventListener('click',function(){
+    var url=window.prompt('Datenbank-Adresse (von Mama oder Papa):',(c&&c.url)||'https://aufraeum-helden-default-rtdb.europe-west1.firebasedatabase.app');if(!url)return;
+    var key=window.prompt('Familien-Schlüssel:',(c&&c.key)||'');if(!key)return;
+    url=url.trim().replace(/\/+$/,'');key=key.trim();
+    if(!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)||!/^[A-Za-z0-9_-]{16,}$/.test(key)){window.alert('Das sieht nicht richtig aus. Bitte noch einmal versuchen.');return}
+    try{localStorage.setItem('helden-cloud',JSON.stringify({url:url,key:key}))}catch(e){}
+    var d=lday();LS[d]=LS[d]||{n:0,ok1:0,ok2:0,miss:0,fast:0,ms:0,valid:0};lsave();
+    lsend().then(function(ok){window.alert(ok?'Verbunden! Deine Übungen zählen jetzt auch bei den Aufräum-Helden.':'Das hat nicht geklappt. Bitte Adresse und Schlüssel prüfen und WLAN einschalten.');home()});
+  });
+};
+window.addEventListener('online',lsend);setTimeout(lsend,3000);
+/* ===== Goldene Lern-Eier: Wesen ab Stufe 2 melden ===== */
+var lEiLast='';
+function lEi(){var c=lcfg();if(!c)return;var o={};store.mon.forEach(function(m,i){if(m.lv>=2)o['m'+i]={n:SPEC[m.s][0],lv:m.lv}});
+  var j=JSON.stringify(o);if(j===lEiLast)return;
+  fetch(c.url.replace(/\/+$/,'')+'/familie/'+encodeURIComponent(c.key)+'/lernen/'+LKID+'/eier.json',{method:'PUT',body:j}).then(function(x){if(x.ok)lEiLast=j}).catch(function(){})}
+var _monA=monArea;monArea=function(s){_monA(s);setTimeout(lEi,300)};
+window.addEventListener('online',lEi);setTimeout(lEi,3500);
+
 window.__lexa={AREAS:AREAS,start:start,S:function(){return S}};
 if(hasSpeech){try{speechSynthesis.getVoices()}catch(e){}}
 home();
