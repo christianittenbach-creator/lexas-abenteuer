@@ -1305,7 +1305,7 @@ var _home=home;home=function(){_home();
     var url=window.prompt('Datenbank-Adresse (von Mama oder Papa):',(c&&c.url)||'https://aufraeum-helden-default-rtdb.europe-west1.firebasedatabase.app');if(!url)return;
     var key=window.prompt('Familien-Schlüssel:',(c&&c.key)||'');if(!key)return;
     url=url.trim().replace(/\/+$/,'');key=key.trim();
-    if(!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)||!/^[A-Za-z0-9_-]{16,}$/.test(key)){window.alert('Das sieht nicht richtig aus. Bitte noch einmal versuchen.');return}
+    if(!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)||!/^[A-Za-z0-9_-]{4,}$/.test(key)){window.alert('Das sieht nicht richtig aus. Der Schlüssel braucht mindestens 4 Zeichen.');return}
     try{localStorage.setItem('helden-cloud',JSON.stringify({url:url,key:key}))}catch(e){}
     var d=lday();LS[d]=LS[d]||{n:0,ok1:0,ok2:0,miss:0,fast:0,ms:0,valid:0};lsave();
     lsend().then(function(ok){window.alert(ok?'Verbunden! Deine Übungen zählen jetzt auch bei den Aufräum-Helden.':'Das hat nicht geklappt. Bitte Adresse und Schlüssel prüfen und WLAN einschalten.');home()});
