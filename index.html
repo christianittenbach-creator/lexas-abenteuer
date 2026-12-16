@@ -506,6 +506,61 @@ function heroSvg(){
   '<g fill="var(--glow)"><circle cx="110" cy="96" r="2.5"/><circle cx="268" cy="132" r="2.5"/><circle cx="326" cy="158" r="2"/><circle cx="24" cy="110" r="2"/></g></svg>';
 }
 function rankName(o){return o<20?'Entdeckerin':o<60?'Wanderin':o<150?'Abenteurerin':'Heldin der Weite'}
+/* Android-Zurück: jeder Schritt in der App ist ein Verlaufseintrag. Von der Startseite gibt es keinen weiteren Eintrag, deshalb schließt Zurück dort die App. */
+var NAV={quiet:false,depth:0,area:null,sub:null};
+function navEnterArea(id){
+  NAV.area=id;
+  if(NAV.quiet||NAV.depth>0)return;
+  try{history.pushState({lexa:1,id:id},'');NAV.depth=1}catch(e){}
+}
+function navEnterSub(type,extra){
+  if(S&&S.a&&S.a.id)NAV.area=S.a.id;
+  if(NAV.quiet)return;
+  var rec={type:type,S:S,D:D,DG:DG,area:NAV.area},k;
+  if(extra)for(k in extra)rec[k]=extra[k];
+  var st={lexa:2,id:NAV.area,sub:type};
+  try{
+    if(NAV.depth<2)history.pushState(st,'');else history.replaceState(st,'');
+    NAV.depth=2;NAV.sub=rec;
+  }catch(e){}
+}
+function navBack(){
+  if(NAV.quiet)return;
+  if(NAV.depth<=0){home();return}
+  history.back();
+}
+function navHome(){
+  if(NAV.quiet)return;
+  if(NAV.depth<=0){home();return}
+  history.go(-NAV.depth);
+}
+function navRestore(){
+  var sub=NAV.sub;
+  if(!sub){if(NAV.area)area(NAV.area);else home();return}
+  if(sub.area)NAV.area=sub.area;
+  if(sub.S)S=sub.S;
+  if(sub.DG)DG=sub.DG;
+  if(sub.D)D=sub.D;
+  if(sub.type==='quiz')quiz();
+  else if(sub.type==='result')finish();
+  else if(sub.type==='setup')duelSetup(sub.DG);
+  else if(sub.type==='duel')duelBoard(sub.mode,sub.msg);
+  else if(sub.type==='raten')ratenDraw();
+  else if(sub.type==='suche')sucheDraw();
+  else if(sub.type==='mon')monArea(sub.monSel);
+  else if(sub.type==='hatch')hatchShow(sub.hatch.s);
+  else if(NAV.area)area(NAV.area);
+  else home();
+}
+function onPop(e){
+  var st=e.state||{lexa:0},d=typeof st.lexa==='number'?st.lexa:0;
+  NAV.quiet=true;NAV.depth=d;
+  try{
+    if(d<=0){NAV.area=null;home()}
+    else if(d===1){NAV.area=st.id;area(st.id)}
+    else{if(st.id)NAV.area=st.id;if(NAV.sub)navRestore();else if(NAV.area)area(NAV.area);else home()}
+  }finally{NAV.quiet=false}
+}
 function home(){
   S={view:'home'};
   var tot=0,max=0;AREAS.forEach(function(a){var s=areaStars(a);tot+=s[0];max+=s[1]});
@@ -518,11 +573,13 @@ function home(){
 }
 function byArea(id){return AREAS.filter(function(a){return a.id===id})[0]}
 function area(id){
-  var a=byArea(id);S={view:'area',a:a};
+  var a=byArea(id);if(!a)return;
+  S={view:'area',a:a};
+  navEnterArea(id);
   if(a.custom)return a.custom();
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">'+a.title+'</h1>'+
   a.groups.map(function(g){return (a.groups.length>1||g.name!==a.title?'<div class="gh">'+g.name+'</div>':'')+'<div class="list">'+g.games.map(function(x){return '<button class="acard" data-id="'+x.id+'" style="--c:'+a.c+';--on:'+a.on+'"><span class="aicon" style="font-size:1.4rem">'+a.icon+'</span><span><h2>'+x.title+'</h2><small>'+x.sub+'</small></span>'+(a.noStars?'':starsHtml(store.stars[x.id]||0))+'</button>'}).join('')+'</div>'}).join('')+'</div>';
-  $('#back').addEventListener('click',home);
+  $('#back').addEventListener('click',navBack);
   app.querySelectorAll('.acard').forEach(function(b){b.addEventListener('click',function(){start(b.dataset.id)})});
   window.scrollTo(0,0);
 }
@@ -542,6 +599,7 @@ var PRAISE=['Richtig!','Genau!','Super!','Stark!','Das hast du drauf!','Prima!']
 var AGAIN=['Fast!','Noch nicht ganz.','Probier es noch einmal.','Du bist nah dran!'];
 function cur(){return S.qs[S.i]}
 function quiz(){
+  navEnterSub('quiz');
   var a=S.a,q=cur();S.val='';S.locked=false;S.sel=[];
   var inp='',n,i;
   if(q.kind==='choice'){
@@ -559,7 +617,7 @@ function quiz(){
   var qtxt=q.kind==='type'&&!hasSpeech&&!q.eng?'Merke dir das gut. Gleich verschwindet es.':q.q;
   var prog='';for(i=0;i<S.qs.length;i++)prog+='<i class="'+(i<S.i?'done':i===S.i?'now':'')+'"></i>';
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ '+a.title+'</button><span class="cnt">'+(S.duel?S.duel:(S.i+1)+' von '+S.qs.length)+'</span></div>'+(S.duel?'':'<div class="prog">'+prog+'</div>')+'<div class="qcard">'+vis+'<p class="q'+(q.sm||q.small?' sm':'')+'">'+qtxt+'</p></div>'+inp+'<div class="fb" id="fb" hidden></div></div>';
-  $('#back').addEventListener('click',function(){area(a.id)});
+  $('#back').addEventListener('click',navBack);
   if(q.kind==='choice'){
     app.querySelectorAll('.choice').forEach(function(b){b.addEventListener('click',function(){onChoice(b)})});
     app.querySelectorAll('[data-tone]').forEach(function(b){b.addEventListener('click',function(){tone(+b.dataset.tone)})});
@@ -681,15 +739,19 @@ document.addEventListener('keydown',function(e){
 /* ================= Ergebnis ================= */
 function finish(){
   var a=S.a,g=S.g,n=S.first,len=S.qs.length,st=n>=len*.8?3:n>=len*.5?2:1;
-  if((store.stars[g.id]||0)<st)store.stars[g.id]=st;
-  if(g.id.indexOf('pf-')===0){var pk=+g.id.slice(3);if(store.path<pk+1)store.path=pk+1;if(pk===7)S.orbs+=20}
-  store.orbs+=S.orbs;persist();
+  if(!S.awarded){
+    if((store.stars[g.id]||0)<st)store.stars[g.id]=st;
+    if(g.id.indexOf('pf-')===0){var pk=+g.id.slice(3);if(store.path<pk+1)store.path=pk+1;if(pk===7)S.orbs+=20}
+    store.orbs+=S.orbs;persist();
+    S.awarded=1;S.awardSt=st;
+  }
+  st=S.awardSt;
   var msg=['','Gut gemacht! Jede Runde macht dich sicherer.','Stark! Das war schon richtig gut.','Wow, Lexa! Eine richtig tolle Runde.'][st];
   var orbs='';for(var i=0;i<S.qs.length;i++)orbs+='<i class="'+(i<S.orbs?'':'dim')+'"></i>';
   app.innerHTML='<div class="result" '+sty(a)+'><div class="rsc"><svg class="av" viewBox="0 0 46 60" aria-hidden="true"><use href="#lexa"/></svg></div><div class="big" aria-label="'+st+' von 3 Sternen">'+[1,2,3].map(function(k){return k<=st?'★':'<i>★</i>'}).join('')+'</div><h2>'+S.orbs+' Funkelsteine gesammelt</h2><p>'+msg+'</p><div class="orbs" aria-hidden="true">'+orbs+'</div><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn ghost" id="hm">Zurück</button></div></div>';
   $('#again').addEventListener('click',function(){start(g.id)});
-  $('#hm').addEventListener('click',function(){area(a.id)});
-  S.view='result';window.scrollTo(0,0);
+  $('#hm').addEventListener('click',navBack);
+  S.view='result';navEnterSub('result');window.scrollTo(0,0);
 }
 
 /* ================= Duell: Vier gewinnt ================= */
@@ -855,7 +917,8 @@ function duelSetup(g){
     }
     return h+'</div>';
   }).join('')+'<div class="row"><button class="btn" id="go">Spiel starten</button></div></div>';
-  $('#back').addEventListener('click',function(){area('du')});
+  $('#back').addEventListener('click',navBack);
+  navEnterSub('setup');
   app.querySelectorAll('.tin').forEach(function(t){t.addEventListener('input',function(){DSET[+t.dataset.n].name=t.value;setPCol(DSET);app.querySelectorAll('.pset').forEach(function(el,ix){el.style.setProperty('--pc',PCOL[ix])})})});
   app.querySelectorAll('.sg button').forEach(function(b){b.addEventListener('click',function(){
     var p=DSET[+b.dataset.p];
@@ -938,7 +1001,8 @@ function duelBoard(mode,msg){
   else if(mode==='info')status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="nx">Weiter</button></div>';
   else status='<p class="dmsg">'+msg+'</p><div class="row"><button class="btn" id="again">Nochmal spielen</button><button class="btn ghost" id="set">Einstellungen</button></div>';
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Duell</button></div>'+head+body+status+'</div>';
-  $('#back').addEventListener('click',function(){area('du')});
+  $('#back').addEventListener('click',navBack);
+  navEnterSub('duel',{mode:mode,msg:msg});
   app.querySelectorAll('.colbtn').forEach(function(b){b.addEventListener('click',function(){duelPlace(+b.dataset.c)})});
   app.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){tttPlace(+b.dataset.t)})});
   app.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){memFlip(+b.dataset.m)})});
@@ -1052,7 +1116,7 @@ function pfadMap(){
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><h1 class="atitle">Abenteuerpfad</h1><p style="color:var(--mute);margin:4px 0 8px">Schaffe eine Station, dann öffnet sich die nächste. Du kommst immer weiter, auch wenn mal etwas schiefgeht.</p><div class="pfad">'+
   gs.map(function(x,i){var open=i<=store.path,cur=i===store.path;
     return '<button class="pn'+(open?'':' lock')+(cur?' cur':'')+'" data-id="'+x.id+'"'+(open?'':' disabled')+' style="--c:'+a.c+';--on:'+a.on+'"><span class="num">'+(open?(i===7?'★':(i+1)):'🔒')+'</span><span><b>'+x.title+'</b><br><small>'+x.sub+'</small></span><span style="margin-left:auto">'+(open?starsHtml(store.stars[x.id]||0):'')+'</span></button>'}).join('')+'</div></div>';
-  $('#back').addEventListener('click',home);
+  $('#back').addEventListener('click',navBack);
   app.querySelectorAll('.pn').forEach(function(b){b.addEventListener('click',function(){start(b.dataset.id)})});
   window.scrollTo(0,0);
 }
@@ -1102,21 +1166,25 @@ function monArea(sel){
     if(miss>0)h+='<div class="gh">Noch zu entdecken: '+miss+'</div>';
   }
   app.innerHTML=h+'</div>';
-  $('#back').addEventListener('click',home);
+  $('#back').addEventListener('click',(sel!==undefined&&mon[sel])?navHome:navBack);
+  if(sel!==undefined&&mon[sel])navEnterSub('mon',{monSel:sel});
   var el;
   if((el=$('#egg')))el.addEventListener('click',function(){
     if(store.orbs<EGG)return;store.orbs-=EGG;
     var s=rnd(0,SPEC.length-1);store.mon.push({s:s,lv:1});persist();
-    var i=store.mon.length-1;
-    a=byArea('mo');
-    app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><div class="mbig hatch">'+monSvg(s,1)+'<h2>Es ist geschlüpft!</h2><p>Das ist '+SPEC[s][0]+'.</p></div><div class="row"><button class="btn" id="ok">Super!</button></div></div>';
-    $('#back').addEventListener('click',home);
-    $('#ok').addEventListener('click',function(){monArea()});
+    hatchShow(s);
   });
   if((el=$('#feed')))el.addEventListener('click',function(){if(store.orbs<FEED||mon[sel].lv>=3)return;store.orbs-=FEED;mon[sel].lv++;persist();monArea(sel)});
-  if((el=$('#mback')))el.addEventListener('click',function(){monArea()});
+  if((el=$('#mback')))el.addEventListener('click',navBack);
   app.querySelectorAll('.mcard').forEach(function(b){b.addEventListener('click',function(){monArea(+b.dataset.i)})});
   window.scrollTo(0,0);
+}
+function hatchShow(s){
+  var a=byArea('mo');
+  app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Übersicht</button></div><div class="mbig hatch">'+monSvg(s,1)+'<h2>Es ist geschlüpft!</h2><p>Das ist '+SPEC[s][0]+'.</p></div><div class="row"><button class="btn" id="ok">Super!</button></div></div>';
+  $('#back').addEventListener('click',navHome);
+  $('#ok').addEventListener('click',navBack);
+  navEnterSub('hatch',{hatch:{s:s}});
 }
 /* ---------- Wörterspiele ---------- */
 var WW=[['APFEL','Ein Obst, rund und knackig'],['BANANE','Gelbes Obst, ein bisschen krumm'],['HERZ','Es pumpt das Blut durch den Körper'],['KNOCHEN','Davon hat ein Mensch über 200'],['SCHULE','Dort lernst du jeden Tag'],['FREUND','Mit ihm spielst du gern'],['KATZE','Sie sagt „Miau“'],['PFERD','Darauf kann man reiten'],['WIESE','Dort wachsen Gras und Blumen'],['SONNE','Sie scheint am Himmel'],['REGEN','Er fällt als Wasser vom Himmel'],['LUNGE','Damit atmest du'],['MUSKEL','Er bewegt deine Knochen'],['SCHAF','Es gibt Wolle und sagt „Mäh“'],['BLUME','Sie duftet und blüht'],['TISCH','Daran sitzt du beim Essen'],['KÖNIG','Er trägt eine Krone'],['DRACHE','Im Märchen speit er Feuer'],['SCHLOSS','Dort wohnt ein König'],['REGENBOGEN','Bunt am Himmel nach dem Regen'],['HUND','Er bellt'],['VOGEL','Er kann fliegen und singen'],['BUCH','Darin kannst du lesen'],['HELLO','Englisch: Hallo'],['GOODBYE','Englisch: Auf Wiedersehen'],['MORNING','Englisch: Morgen'],['TENNIS','Englisch: ein Ballspiel mit Schläger'],['HAPPY','Englisch: glücklich'],['SINGING','Englisch: singen (mit -ing)']];
@@ -1132,7 +1200,8 @@ function ratenDraw(){
   var kb='';KBL.forEach(function(l){var used=S.got[l]||S.bad&&S.bad[l];kb+='<button data-l="'+l+'"'+((used||S.done)?' disabled':'')+(S.got[l]?' class="rt"':'')+'>'+l+'</button>'});
   var dots='';for(i=0;i<6;i++)dots+='<i class="'+(i<S.wrong?'f':'')+'"></i>';
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Zurück</button><span class="cnt">Wort '+(S.i+1)+' von 5</span></div><p class="dmsg">'+w[1]+'</p><div class="wordline">'+line+'</div><div class="sg2 rt6">'+dots+'</div>'+(S.note?'<p class="dmsg" style="font-size:1rem">'+S.note+'</p>':'')+(S.done?'<div class="row"><button class="btn" id="nx">'+(S.i>=4?'Fertig':'Weiter')+'</button></div>':'<div class="kb">'+kb+'</div>')+'</div>';
-  $('#back').addEventListener('click',function(){area('ws')});
+  $('#back').addEventListener('click',navBack);
+  navEnterSub('raten');
   app.querySelectorAll('.kb button').forEach(function(b){b.addEventListener('click',function(){ratenPick(b.dataset.l)})});
   var n=$('#nx');if(n)n.addEventListener('click',function(){
     if(S.i>=4){finish();return}
@@ -1182,7 +1251,8 @@ function sucheDraw(){
   var a=S.a,N=S.N,r,c,h='';
   for(r=0;r<N;r++)for(c=0;c<N;c++){var key=r+','+c,cl=S.fcells[key]?'fd':(S.start&&S.start[0]===r&&S.start[1]===c?'sel':'');if(S.hint&&S.hint===key)cl+=' hn';h+='<button class="'+cl+'" data-r="'+r+'" data-c="'+c+'">'+S.grid[r][c]+'</button>'}
   app.innerHTML='<div '+sty(a)+'><div class="bar"><button class="back" id="back">‹ Zurück</button></div><h1 class="atitle">Wortsuche</h1><div class="wl">'+S.words.map(function(w){return '<span class="'+(S.found[w]?'d':'')+'">'+w+'</span>'}).join('')+'</div><div class="wsg">'+h+'</div><p class="dmsg" style="font-size:1rem">'+S.note+'</p><div class="row"><button class="btn ghost" id="tip">Tipp</button></div></div>';
-  $('#back').addEventListener('click',function(){area('ws')});
+  $('#back').addEventListener('click',navBack);
+  navEnterSub('suche');
   $('#tip').addEventListener('click',function(){
     var w=S.words.filter(function(x){return !S.found[x]})[0];if(!w)return;
     for(var r=0;r<S.N;r++)for(var c=0;c<S.N;c++){var line=sucheLine(r,c,w);if(line){S.hint=r+','+c;S.hints++;S.note='Das Wort '+w+' fängt bei dem orangen Rand an.';sucheDraw();return}}
@@ -1325,6 +1395,9 @@ window.addEventListener('online',lEi);setTimeout(lEi,3500);
 
 window.__lexa={AREAS:AREAS,start:start,S:function(){return S}};
 if(hasSpeech){try{speechSynthesis.getVoices()}catch(e){}}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
+window.addEventListener('popstate',onPop);
+try{history.replaceState({lexa:0},'')}catch(e){}
 home();
 })();
 </script>
